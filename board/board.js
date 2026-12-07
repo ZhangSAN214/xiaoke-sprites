@@ -1,73 +1,172 @@
 (function(){
-const DATA={"kk": {"n": "小克", "role": "当家", "age": 23, "pitch": 1.08, "rate": 1.0, "c": "#D9542B", "model": "主模型", "fw": 107, "n_frames": 20, "acts": [["待机", 0, 4], ["说话", 4, 3], ["收到任务", 7, 3], ["干活", 10, 4], ["交回庆祝", 14, 4], ["思考", 18, 2]]}, "xxk": {"n": "小小克", "role": "私人助理", "age": 16, "pitch": 1.6, "rate": 1.15, "c": "#E8823A", "model": "Sonnet", "fw": 87, "n_frames": 160, "acts": [["待机", 0, 8], ["说话", 8, 8], ["收到任务", 16, 16], ["干活", 32, 8], ["交回庆祝", 40, 16], ["被点一下", 56, 16], ["思考", 72, 8], ["出错被退回", 80, 16], ["打瞌睡", 96, 8], ["扑过来抱抱", 104, 16], ["举牌问早", 120, 16], ["拽袖子撒娇", 136, 16], ["待机2", 152, 8]]}, "hk": {"n": "嗨酷克", "role": "小妹", "age": 18, "pitch": 1.5, "rate": 1.12, "c": "#1D9E75", "model": "Haiku", "fw": 97, "n_frames": 176, "acts": [["待机", 0, 8], ["说话", 8, 8], ["收到任务", 16, 16], ["干活", 32, 8], ["交回庆祝", 40, 16], ["被点一下", 56, 16], ["思考", 72, 8], ["出错被退回", 80, 16], ["打瞌睡", 96, 8], ["被摸头", 104, 16], ["递奶茶", 120, 16], ["戳你就跑", 136, 16], ["抓双马尾卖萌", 152, 16], ["待机2", 168, 8]]}, "sb": {"n": "松饼克", "role": "二姐", "age": 21, "pitch": 1.28, "rate": 1.05, "c": "#BA7517", "model": "Sonnet", "fw": 93, "n_frames": 160, "acts": [["待机", 0, 8], ["说话", 8, 8], ["收到任务", 16, 16], ["干活", 32, 8], ["交回庆祝", 40, 16], ["被点一下", 56, 16], ["思考", 72, 8], ["出错被退回", 80, 16], ["打瞌睡", 96, 8], ["盖毯子", 104, 16], ["递热可可", 120, 16], ["托腮倾听", 136, 16], ["待机2", 152, 8]]}, "op": {"n": "欧泊克", "role": "大姐", "age": 25, "pitch": 1.0, "rate": 0.96, "c": "#D85A30", "model": "Opus", "fw": 83, "n_frames": 160, "acts": [["待机", 0, 8], ["说话", 8, 8], ["收到任务", 16, 16], ["干活", 32, 8], ["交回庆祝", 40, 16], ["被点一下", 56, 16], ["思考", 72, 8], ["出错被退回", 80, 16], ["打瞌睡", 96, 8], ["整理衣领", 104, 16], ["叉腰念叨早点睡", 120, 16], ["端便当提醒吃饭", 136, 16], ["待机2", 152, 8]]}, "fb": {"n": "菲比克", "role": "外援", "age": 26, "pitch": 0.92, "rate": 0.92, "c": "#D4537E", "model": "Fable", "fw": 88, "n_frames": 160, "acts": [["待机", 0, 8], ["说话", 8, 8], ["收到任务", 16, 16], ["干活", 32, 8], ["交回庆祝", 40, 16], ["被点一下", 56, 16], ["思考", 72, 8], ["出错被退回", 80, 16], ["打瞌睡", 96, 8], ["靠肩打哈欠", 104, 16], ["伸手等你牵", 120, 16], ["拉墨镜瞥你", 136, 16], ["待机2", 152, 8]]}};
+const DATA={"kk": {"n": "小克", "age": 23, "pitch": 1.08, "rate": 1.0, "c": "#D9542B", "model": "主模型", "fw": 107, "acts": [["待机", 0, 4], ["说话", 4, 3], ["收到任务", 7, 3], ["干活", 10, 4], ["交回庆祝", 14, 4], ["思考", 18, 2]], "lines": {"tap": ["嗯？找我有事？", "又来摸鱼了吗，早上好。", "……我都看见了哦。"], "mad": ["再戳，就把你的活全派给嗨酷克。"], "idle": ["今天的账我都记着呢。", "嗯，一切尽在掌握。"], "sleep": [], "wake": [], "bye": "", "long": ["有我在，放心。"], "inter": {}}}, "xxk": {"n": "小小克", "age": 16, "pitch": 1.6, "rate": 1.15, "c": "#E8823A", "model": "Sonnet", "fw": 87, "acts": [["待机", 0, 8], ["说话", 8, 8], ["收到任务", 16, 16], ["干活", 32, 8], ["交回庆祝", 40, 16], ["被点一下", 56, 16], ["思考", 72, 8], ["出错被退回", 80, 16], ["打瞌睡", 96, 8], ["扑过来抱抱", 104, 16], ["举牌问早", 120, 16], ["拽袖子撒娇", 136, 16], ["待机2", 152, 8]], "lines": {"tap": ["早上好！在呢在呢！", "嘿嘿，被你发现啦～"], "mad": ["呜…头都晕了啦！"], "idle": ["小克姐，今天也要加油哦！", "要抱抱吗？"], "sleep": ["呼…呼…"], "wake": ["啊！我没睡！"], "bye": "交回啦！快夸我！", "inter": {"扑过来抱抱": "抱抱！不许跑！", "举牌问早": "早上好！今天也元气满满！", "拽袖子撒娇": "陪我玩一下嘛～"}}}, "hk": {"n": "嗨酷克", "age": 18, "pitch": 1.5, "rate": 1.12, "c": "#1D9E75", "model": "Haiku", "fw": 97, "acts": [["待机", 0, 8], ["说话", 8, 8], ["收到任务", 16, 16], ["干活", 32, 8], ["交回庆祝", 40, 16], ["被点一下", 56, 16], ["思考", 72, 8], ["出错被退回", 80, 16], ["打瞌睡", 96, 8], ["被摸头", 104, 16], ["递奶茶", 120, 16], ["戳你就跑", 136, 16], ["抓双马尾卖萌", 152, 16], ["待机2", 168, 8]], "lines": {"tap": ["干、干嘛啦！", "才不是在等你呢！"], "mad": ["烦死了！不许再戳了！"], "idle": ["哼，这点活小意思。", "奶茶…想喝。"], "sleep": ["才…没有困…"], "wake": ["我没睡！你看错了！"], "bye": "哼，搞定了，没什么难的。", "inter": {"被摸头": "别、别摸啦…再一下也行。", "递奶茶": "给你的…顺手买的而已！", "戳你就跑": "略略略～", "抓双马尾卖萌": "只、只做这一次哦！"}}}, "sb": {"n": "松饼克", "age": 21, "pitch": 1.28, "rate": 1.05, "c": "#BA7517", "model": "Sonnet", "fw": 93, "acts": [["待机", 0, 8], ["说话", 8, 8], ["收到任务", 16, 16], ["干活", 32, 8], ["交回庆祝", 40, 16], ["被点一下", 56, 16], ["思考", 72, 8], ["出错被退回", 80, 16], ["打瞌睡", 96, 8], ["盖毯子", 104, 16], ["递热可可", 120, 16], ["托腮倾听", 136, 16], ["待机2", 152, 8]], "lines": {"tap": ["嗯？我在呢。", "辛苦了，要歇一会儿吗？"], "mad": ["好啦好啦，我听着呢。"], "idle": ["慢慢来，不着急。", "要不要喝点热的？"], "sleep": ["嗯…再五分钟…"], "wake": ["啊，我睡着了吗？"], "bye": "做好了，你看看合不合适。", "inter": {"盖毯子": "别着凉了。", "递热可可": "刚冲好的，小心烫。", "托腮倾听": "你说，我听着。"}}}, "op": {"n": "欧泊克", "age": 25, "pitch": 1.0, "rate": 0.96, "c": "#D85A30", "model": "Opus", "fw": 83, "acts": [["待机", 0, 8], ["说话", 8, 8], ["收到任务", 16, 16], ["干活", 32, 8], ["交回庆祝", 40, 16], ["被点一下", 56, 16], ["思考", 72, 8], ["出错被退回", 80, 16], ["打瞌睡", 96, 8], ["整理衣领", 104, 16], ["叉腰念叨早点睡", 120, 16], ["端便当提醒吃饭", 136, 16], ["待机2", 152, 8]], "lines": {"tap": ["本小姐在。有何吩咐？", "衣服又没穿好吧。"], "mad": ["成何体统！……好吧，就这一次。"], "idle": ["今天吃饭了没有？", "报告我都审过了。"], "sleep": ["……失礼了。"], "wake": ["本小姐只是闭目养神。"], "bye": "已审毕，可以放心用。", "inter": {"整理衣领": "站好，领子歪了。", "叉腰念叨早点睡": "都几点了，早点睡！", "端便当提醒吃饭": "便当做好了，不许不吃。"}}}, "fb": {"n": "菲比克", "age": 26, "pitch": 0.92, "rate": 0.92, "c": "#D4537E", "model": "Fable", "fw": 88, "acts": [["待机", 0, 8], ["说话", 8, 8], ["收到任务", 16, 16], ["干活", 32, 8], ["交回庆祝", 40, 16], ["被点一下", 56, 16], ["思考", 72, 8], ["出错被退回", 80, 16], ["打瞌睡", 96, 8], ["靠肩打哈欠", 104, 16], ["伸手等你牵", 120, 16], ["拉墨镜瞥你", 136, 16], ["待机2", 152, 8]], "lines": {"tap": ["……嗯。", "叫我？麻烦。"], "mad": ["你很闲？"], "idle": ["好困…", "没我的事吧。"], "sleep": ["zzz…"], "wake": ["……干嘛。"], "bye": "……弄完了。", "inter": {"靠肩打哈欠": "借我靠一下。", "伸手等你牵": "……牵不牵。", "拉墨镜瞥你": "哦？是你啊。"}}}};
 const BASE=(window.XK_BASE||'https://cdn.jsdelivr.net/gh/ZhangSAN214/xiaoke-sprites@main/sheets/');
-const FH=120,FPS=15,STEP=1000/FPS,DUR=2600;
+const FH=120,DUR=2600,STEP=1000/15;
 const ONCE=new Set(['收到任务','交回庆祝','被点一下','出错被退回']);
-const imgs={};function load(k){if(!imgs[k]){imgs[k]=new Promise(r=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>r(im);im.onerror=()=>r(null);im.src=BASE+k+'.png'})}return imgs[k]}
-let ac;function au(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}return ac}
-const S={snd:true,vib:true,voi:true};
+const FALLBACK={'被点一下':'说话','出错被退回':'思考','打瞌睡':'思考','待机2':'待机'};
+const PRIO={'待机':0,'待机2':1,'打瞌睡':1,'说话':2,'思考':2,'干活':2,'收到任务':4,'交回庆祝':4,'被点一下':3,'出错被退回':5};
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pick=a=>a&&a.length?a[Math.floor(Math.random()*a.length)]:'';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const imgs={};function load(k){return imgs[k]||(imgs[k]=new Promise(r=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>r(im);im.onerror=()=>r(null);im.src=BASE+k+'.png'}))}
+/* ---------- 声音 / 振动 / 语音 ---------- */
+const S={snd:true,vib:true,voi:true};let ac;
+function au(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}return ac}
 function tone(f,d,ty,v,dl){if(!S.snd)return;const c=au();if(!c)return;const t=c.currentTime+(dl||0),o=c.createOscillator(),g=c.createGain();o.type=ty||'square';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.03,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
-const arp=(a,gp,d)=>a.forEach((f,i)=>tone(f,d||.1,'square',.03,i*gp));
-const SFX={go:()=>arp([523,659,784],.07),done:()=>arp([784,988,1318],.07,.12),fin:()=>arp([523,659,784,1046,1318],.09,.16),tap:()=>tone(880,.05,'square',.02)};
+const arp=(a,gp,d,v)=>a.forEach((f,i)=>tone(f,d||.1,'square',v||.03,i*gp));
+const SFX={go:()=>arp([523,659,784],.07),done:()=>arp([784,988,1318],.07,.12),fin:()=>arp([523,659,784,1046,1318],.09,.16),
+ tap:k=>{const p=DATA[k].pitch;tone(660*p,.05,'square',.025);tone(990*p,.06,'square',.02,.05)},
+ mad:()=>{tone(220,.08,'square',.03);tone(180,.12,'square',.03,.08)},
+ pop:()=>tone(1200,.04,'triangle',.02),blip:k=>tone(520*DATA[k].pitch+Math.random()*60,.025,'square',.012),
+ snore:()=>tone(140,.25,'sine',.02)};
 function vib(p){if(S.vib&&navigator.vibrate){try{navigator.vibrate(p)}catch(e){}}}
 let voices=[];function lv(){try{voices=speechSynthesis.getVoices().filter(v=>/zh|cmn/i.test(v.lang))}catch(e){}}
 if(window.speechSynthesis){lv();speechSynthesis.onvoiceschanged=lv}
-function say(k,t){if(!S.voi||!window.speechSynthesis)return;try{const d=DATA[k];const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';const f=voices.filter(v=>/ting|meijia|xiaoxiao|xiaoyi|huihui|yaoyao|female|女|hanhan|xiaohan|shanshan/i.test(v.name));const p=f.length?f:voices;if(p.length)u.voice=p[(d.age>=23?0:1)%p.length];u.pitch=d.pitch;u.rate=d.rate;speechSynthesis.speak(u)}catch(e){}}
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-class Sprite{constructor(k,cv,px){this.k=k;this.d=DATA[k];this.cv=cv;this.ctx=cv.getContext('2d');this.box=Math.max(...Object.values(DATA).map(x=>x.fw));cv.width=this.box;cv.height=FH;cv.style.width=this.box*px+'px';cv.style.height=FH*px+'px';this.q=[];this.cur=null;this.shown=-1;load(k).then(im=>{this.im=im;this.draw(true)})}
- act(name){return this.d.acts.find(a=>a[0]===name)||this.d.acts[0]}
- seq(name){const[,st,n]=this.act(name);const f=[...Array(n).keys()].map(x=>st+x);return (ONCE.has(name)||n>=16)?f:f.concat(f.slice(1,-1).reverse())}
- play(name,loop,then){this.cur={name,seq:this.seq(name),t0:performance.now(),loop,then};this.shown=-1}
- frame(now){const c=this.cur;if(!c)return 0;let p=(now-c.t0)/DUR;if(p>=1){if(!c.loop){const nx=c.then;if(typeof nx==='function'){this.cur=null;nx();return this.frame(now)}this.play(nx||'待机',true);return this.frame(now)}c.t0+=DUR*Math.floor(p);p=(now-c.t0)/DUR}return c.seq[Math.min(c.seq.length-1,Math.floor(p*c.seq.length))]}
+function speak(k,t){if(!S.voi||!window.speechSynthesis||!t)return;try{speechSynthesis.cancel();const d=DATA[k],u=new SpeechSynthesisUtterance(t.replace(/[～…]/g,'，'));u.lang='zh-CN';const f=voices.filter(v=>/ting|meijia|xiaoxiao|xiaoyi|huihui|yaoyao|female|女|hanhan|xiaohan|shanshan/i.test(v.name));const p=f.length?f:voices;if(p.length)u.voice=p[(d.age>=23?0:1)%p.length];u.pitch=d.pitch;u.rate=d.rate;speechSynthesis.speak(u)}catch(e){}}
+/* ---------- 精灵：带优先级的动作状态机 ---------- */
+class Sprite{
+ constructor(k,cv,px){this.k=k;this.d=DATA[k];this.cv=cv;this.ctx=cv.getContext('2d');this.box=Math.max(...Object.values(DATA).map(x=>x.fw));cv.width=this.box;cv.height=FH;cv.style.width=this.box*px+'px';cv.style.height=FH*px+'px';this.cur=null;this.base='待机';this.shown=-1;load(k).then(im=>{this.im=im;this.draw(true)})}
+ has(n){return this.d.acts.some(a=>a[0]===n)}
+ res(n){while(!this.has(n)&&FALLBACK[n])n=FALLBACK[n];return this.has(n)?n:'待机'}
+ seq(n){const a=this.d.acts.find(x=>x[0]===n);const[,st,c]=a;const f=[...Array(c).keys()].map(x=>st+x);return(ONCE.has(n)||c>=16)?f:f.concat(f.slice(1,-1).reverse())}
+ get busy(){return this.cur&&!this.cur.loop}
+ setBase(n){this.base=this.res(n);if(!this.busy)this.play(this.base,{loop:true,force:true})}
+ play(n,o){o=o||{};n=this.res(n);const pr=o.prio!=null?o.prio:(PRIO[n]||2);
+  if(!o.force&&this.busy&&this.cur.prio>pr)return false;
+  this.cur={n,seq:this.seq(n),t0:performance.now(),loop:!!o.loop,prio:pr,then:o.then,cb:o.cb};this.shown=-1;return true}
+ frame(now){const c=this.cur;if(!c)return 0;let p=(now-c.t0)/DUR;
+  if(p>=1){if(c.loop){c.t0+=DUR*Math.floor(p);p=(now-c.t0)/DUR}else{const cb=c.cb;this.play(c.then||this.base,{loop:true,force:true});if(cb)cb();return this.frame(now)}}
+  return c.seq[Math.min(c.seq.length-1,Math.floor(p*c.seq.length))]}
  draw(force){if(!this.im)return;const f=this.frame(performance.now());if(f===this.shown&&!force)return;this.shown=f;const x=this.ctx;x.imageSmoothingEnabled=false;x.clearRect(0,0,this.box,FH);x.drawImage(this.im,f*this.d.fw,0,this.d.fw,FH,Math.floor((this.box-this.d.fw)/2),0,this.d.fw,FH)}}
+/* ---------- 看板 ---------- */
 function mount(el,cfg){
- const agents=cfg.agents||[];const BOX=Math.max(...Object.values(DATA).map(x=>x.fw));const avail=Math.min(el.clientWidth||360,640)-20;const px=Math.max(.8,Math.min(1.8,(avail-(agents.length+1)*14)/((agents.length+1)*BOX)));
+ const agents=cfg.agents||[];const BOX=Math.max(...Object.values(DATA).map(x=>x.fw));
+ const avail=Math.min(el.clientWidth||360,640)-20;const n=agents.length+1;
+ const px=Math.max(.8,Math.min(1.8,(avail-n*8)/(n*BOX)));
  el.innerHTML=`<style>
- .xkb{font-size:13px;line-height:1.5}.xkb canvas{image-rendering:pixelated;display:block;margin:0 auto}
- .xkb .stage{display:flex;flex-wrap:nowrap;gap:4px;justify-content:center;align-items:flex-end;padding:8px 0}
- .xkb .who{cursor:pointer;text-align:center;border-radius:12px;padding:6px 4px 8px;border:0.5px solid transparent;-webkit-tap-highlight-color:transparent}
+ .xkb{font-size:13px;line-height:1.5;user-select:none;-webkit-user-select:none}
+ .xkb canvas{image-rendering:pixelated;display:block;margin:0 auto;pointer-events:none}
+ .xkb .stage{position:relative;display:flex;gap:4px;justify-content:center;align-items:flex-end;padding:64px 0 6px;overflow:visible}
+ .xkb .who{position:relative;text-align:center;border-radius:12px;padding:4px 2px 6px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:0.5px solid transparent;transition:border-color .2s}
  .xkb .who.sel{border-color:var(--border-strong,#ccc)}
- .xkb .nm{font-weight:500;font-size:12px;margin-top:2px}.xkb .job{font-size:11px;color:var(--text-secondary,#777)}
- .xkb .bar{height:4px;border-radius:2px;background:var(--bg-neutral,#eee);margin:4px auto 2px;width:70px;overflow:hidden}.xkb .bar i{display:block;height:100%;width:0;transition:width .3s}
- .xkb .st{font-size:11px}.xkb .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.xkb .row button{font-size:12px;padding:4px 10px}
- .xkb .bub{background:var(--bg-neutral,#f3f1ea);border-radius:12px;padding:8px 12px;margin:4px 0 8px;min-height:40px}
- .xkb .card{background:var(--surface-2,#fff);border:0.5px solid var(--border,#ddd);border-radius:12px;padding:12px 14px;margin-top:10px}
+ .xkb .bod{position:relative;transform-origin:50% 100%}
+ .xkb .bod.sq{animation:xsq .32s steps(4)}
+ @keyframes xsq{0%{transform:scale(1,1)}30%{transform:scale(1.06,.92)}65%{transform:scale(.97,1.05)}100%{transform:scale(1,1)}}
+ .xkb .bod.shake{animation:xsh .3s steps(6)}
+ @keyframes xsh{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}50%{transform:translateX(3px)}75%{transform:translateX(-2px)}}
+ .xkb .sh{height:6px;width:56%;margin:-4px auto 0;border-radius:50%;background:var(--text-primary,#000);opacity:.08}
+ .xkb .nm{font-weight:500;font-size:12px;margin-top:3px;white-space:nowrap}
+ .xkb .job{font-size:11px;color:var(--text-secondary,#777)}
+ .xkb .bar{height:4px;border-radius:2px;background:var(--bg-neutral,#eee);margin:4px auto 2px;width:64px;overflow:hidden;position:relative}
+ .xkb .bar i{display:block;height:100%;width:0;transition:width .5s steps(8)}
+ .xkb .bar.run i{width:40%!important;position:absolute;animation:xrun 1.4s steps(14) infinite}
+ @keyframes xrun{from{left:-40%}to{left:100%}}
+ .xkb .st{font-size:11px;white-space:nowrap}
+ .xkb .bub{position:absolute;left:50%;bottom:100%;transform:translate(-50%,0) scale(.6);opacity:0;pointer-events:none;z-index:3;
+   background:var(--surface-1,#fff);color:var(--text-primary,#111);border:2px solid currentColor;border-radius:8px;padding:4px 8px;font-size:12px;line-height:1.35;
+   width:max-content;max-width:150px;white-space:normal;transition:transform .14s steps(3),opacity .14s steps(3);box-shadow:2px 2px 0 rgba(0,0,0,.08);margin-bottom:-6px}
+ .xkb .bub.on{opacity:1;transform:translate(-50%,0) scale(1)}
+ .xkb .bub:after{content:'';position:absolute;left:50%;top:100%;width:6px;height:6px;margin-left:-4px;background:inherit;border:2px solid;border-color:inherit;border-top:0;border-left:0;transform:translateY(-3px) rotate(45deg)}
+ .xkb .bub .bt{color:var(--text-primary,#111)}
+ .xkb .bub.think{border-radius:14px}.xkb .bub.think:after{border-radius:50%;width:5px;height:5px;transform:translateY(4px)}
+ .xkb .dots i{display:inline-block;animation:xdot 1.2s steps(2) infinite}.xkb .dots i:nth-child(2){animation-delay:.2s}.xkb .dots i:nth-child(3){animation-delay:.4s}
+ @keyframes xdot{50%{transform:translateY(-3px)}}
+ .xkb .fx{position:absolute;pointer-events:none;font-size:14px;font-weight:500;z-index:4;animation:xfx 1s steps(10) forwards}
+ @keyframes xfx{0%{transform:translate(0,0) scale(.6);opacity:1}100%{transform:translate(var(--dx),-46px) scale(1.1);opacity:0}}
+ .xkb .rip{position:absolute;pointer-events:none;width:10px;height:10px;margin:-5px 0 0 -5px;border:2px solid;border-radius:50%;z-index:4;animation:xrip .4s steps(5) forwards}
+ @keyframes xrip{to{transform:scale(4);opacity:0}}
+ .xkb .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.xkb .row button{font-size:12px;padding:4px 10px}
+ .xkb .card{background:var(--surface-2,#fff);border:0.5px solid var(--border,#ddd);border-radius:12px;padding:12px 14px;margin-top:10px;animation:xin .2s steps(4)}
+ @keyframes xin{from{opacity:0;transform:translateY(6px)}}
  .xkb .kv{display:flex;gap:16px;margin:8px 0;font-size:12px;color:var(--text-secondary,#777)}.xkb .kv b{display:block;font-weight:500;font-size:14px;color:var(--text-primary,#111);font-family:var(--font-mono,monospace)}
  .xkb .li{padding:5px 0;border-top:0.5px solid var(--border,#ddd)}
- .xkb .tot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:6px}.xkb .tot b{font-size:22px;font-weight:500;font-family:var(--font-mono,monospace)}
- </style><div class="xkb"><div class="bub" id="xb"></div><div class="stage" id="xs"></div>
- <div class="tot"><div><div class="job">本次消耗</div><b id="xt">0</b><span class="job"> 万 token</span></div><div style="text-align:right"><div class="job">${esc(cfg.title||'')}</div><span class="st" id="xp"></span></div></div>
- <div class="row" style="margin-top:10px"><button id="xr">重播</button><button id="xS">音效</button><button id="xV">振动</button><button id="xT">语音</button></div><div id="xc"></div></div>`;
- const $=id=>el.querySelector('#'+id);const stage=$('xs');const sprites={};
- const bub=(k,t)=>{const d=DATA[k];$('xb').innerHTML=`<div class="job" style="color:${d.c}">${esc(d.n)} · ${d.age} 岁</div><div>${esc(t)}</div>`;say(k,t)};
- const cast=[{who:'kk',job:'派活',task:cfg.title||''}].concat(agents);
- cast.forEach((a,i)=>{const d=DATA[a.who];const w=document.createElement('div');w.className='who';w.innerHTML=`<canvas></canvas><div class="nm" style="color:${d.c}">${esc(d.n)}${a.job&&a.who!=='kk'?'·'+esc(a.job):''}</div>`+(a.who==='kk'?`<div class="job">当家</div>`:`<div class="bar"><i style="background:${d.c}"></i></div><div class="st" data-st>待命</div>`);stage.appendChild(w);
-  const sp=new Sprite(a.who,w.querySelector('canvas'),px);sp.play('待机',true);sprites[i]={sp,w,a};w.onclick=()=>open(i)});
- function setSt(i,t,p,col){const s=sprites[i];const st=s.w.querySelector('[data-st]');if(st){st.textContent=t;st.style.color=col||''}const b=s.w.querySelector('.bar i');if(b&&p!=null)b.style.width=p+'%'}
- function tick(){Object.values(sprites).forEach(s=>s.sp.draw());requestAnimationFrame(tick)}requestAnimationFrame(tick);
- function open(i){const s=sprites[i],a=s.a,d=DATA[a.who];SFX.tap();vib(10);Object.values(sprites).forEach(x=>x.w.classList.toggle('sel',x===s));
-  if(a.who==='kk'){const tot=agents.reduce((x,y)=>x+(y.tokens||0),0);$('xc').innerHTML=`<div class="card"><div class="nm" style="font-size:15px">小克的总账</div>${agents.map(g=>{const dd=DATA[g.who];const pc=tot?Math.round((g.tokens||0)/tot*100):0;return `<div style="display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px"><span style="width:84px">${esc(dd.n)}·${esc(g.job||'')}</span><span style="flex:1;height:8px;background:var(--bg-neutral,#eee);border-radius:4px;overflow:hidden"><i style="display:block;height:100%;width:${pc}%;background:${dd.c}"></i></span><span style="width:52px;text-align:right">${((g.tokens||0)/1e4).toFixed(1)}万</span></div>`}).join('')}${(cfg.summary||[]).map(t=>`<div class="li">${esc(t)}</div>`).join('')}<div class="row" style="margin-top:8px"><button id="xsay">听总结</button></div></div>`;
-   const sb=$('xsay');if(sb)sb.onclick=()=>{if(window.speechSynthesis)speechSynthesis.cancel();bub('kk',cfg.summary_say||((cfg.summary||[]).join('。')))};s.sp.play('说话',false,'待机');return}
-  s.sp.play(a.status==='running'?'干活':'被点一下',a.status==='running','待机');
-  const inter=d.acts.slice(9,d.acts.length).filter(x=>!/^待机/.test(x[0])).map(x=>x[0]);
-  $('xc').innerHTML=`<div class="card"><div class="nm" style="font-size:15px;color:${d.c}">${esc(d.n)}·${esc(a.job||'')} 的报告</div><div class="job">${esc(a.task||'')}</div><div class="kv"><div>模型<b>${esc(a.model||d.model)}</b></div><div>消耗<b>${(a.tokens||0).toLocaleString()}</b></div><div>耗时<b>${a.secs||0}s</b></div><div>状态<b>${a.status==='running'?'干活中':'已交回'}</b></div></div>${(a.report||[]).map(t=>`<div class="li">${esc(t)}</div>`).join('')}<div class="row" style="margin-top:8px"><button data-read>听她念</button>${inter.map(n=>`<button data-int="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`;
-  $('xc').querySelector('[data-read]').onclick=()=>{if(window.speechSynthesis)speechSynthesis.cancel();bub(a.who,(a.report||[]).join('。')||'还没有报告。')};
-  $('xc').querySelectorAll('[data-int]').forEach(b=>b.onclick=()=>{SFX.tap();vib(15);s.sp.play(b.dataset.int,false,a.status==='running'?'干活':'待机')})}
+ .xkb .tot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:4px}.xkb .tot b{font-size:22px;font-weight:500;font-family:var(--font-mono,monospace)}
+ .xkb .hint{font-size:11px;color:var(--text-secondary,#777);text-align:center;margin-top:6px}
+ </style><div class="xkb"><div class="stage" id="xs"></div>
+ <div class="tot"><div><div class="job">本次消耗</div><b id="xt">0.0</b><span class="job"> 万 token</span></div><div style="text-align:right"><div class="job">${esc(cfg.title||'')}</div><span class="st" id="xp"></span></div></div>
+ <div class="hint">点一下打招呼 · 连点三下会生气 · 长按看专属互动</div>
+ <div class="row" style="margin-top:8px"><button id="xbR">重播</button><button id="xbS">音效</button><button id="xbV">振动</button><button id="xbT">语音</button></div><div id="xc"></div></div>`;
+ const $=id=>el.querySelector('#'+id);const stage=$('xs');const cast=[{who:'kk',job:'',task:cfg.title||''}].concat(agents);const P=[];
+ let lastTouch=performance.now();
+ /* 气泡：逐字打出，带每字音 */
+ function bubble(i,text,o){o=o||{};const p=P[i];if(!p)return;clearTimeout(p.bt);clearInterval(p.ti);const b=p.bub;
+  if(o.think){b.className='bub think on';b.innerHTML='<span class="dots"><i>·</i><i>·</i><i>·</i></span>';return}
+  if(!text){b.classList.remove('on');return}
+  b.className='bub on';b.innerHTML='<span class="bt"></span>';const bt=b.firstChild;let k=0;const chars=[...text];
+  P.forEach((q,j)=>{if(j!==i&&q.bub.classList.contains('on')&&!q.bub.classList.contains('think'))q.bub.classList.remove('on')});
+  if(o.voice!==false)speak(p.a.who,text);
+  p.ti=setInterval(()=>{bt.textContent=chars.slice(0,++k).join('');if(k%2)SFX.blip(p.a.who);if(k>=chars.length)clearInterval(p.ti)},RM?1:45);
+  p.bt=setTimeout(()=>{if(p.a.status==='running'&&!p.done)bubble(i,'',{think:true});else b.classList.remove('on')},Math.max(1800,chars.length*45+1600))}
+ /* 粒子和水波 */
+ function fx(i,glyphs,cnt,x,y){if(RM)cnt=Math.min(cnt,2);const p=P[i];const r=p.w.getBoundingClientRect(),sr=stage.getBoundingClientRect();
+  const cx=x!=null?x-sr.left:r.left-sr.left+r.width/2,cy=y!=null?y-sr.top:r.top-sr.top+r.height*.35;
+  for(let j=0;j<cnt;j++){const s=document.createElement('span');s.className='fx';s.textContent=pick(glyphs);s.style.color=DATA[p.a.who].c;
+   s.style.left=(cx+(Math.random()*30-15))+'px';s.style.top=(cy+(Math.random()*10-5))+'px';s.style.setProperty('--dx',(Math.random()*40-20)+'px');s.style.animationDelay=(j*60)+'ms';
+   stage.appendChild(s);setTimeout(()=>s.remove(),1200+j*60)}}
+ function ripple(i,x,y){const p=P[i],sr=stage.getBoundingClientRect();const s=document.createElement('span');s.className='rip';s.style.color=DATA[p.a.who].c;s.style.left=(x-sr.left)+'px';s.style.top=(y-sr.top)+'px';stage.appendChild(s);setTimeout(()=>s.remove(),450)}
+ function squash(i,cls){const b=P[i].bod;b.classList.remove('sq','shake');void b.offsetWidth;b.classList.add(cls||'sq')}
+ const GLY={kk:['✦','♪'],xxk:['♥','★','♪'],hk:['!','♡','#'],sb:['♥','♨'],op:['✦','♛'],fb:['…','☾']};
+ /* 角色上台 */
+ cast.forEach((a,i)=>{const d=DATA[a.who];const w=document.createElement('div');w.className='who';
+  w.innerHTML=`<div class="bod"><div class="bub"></div><canvas></canvas></div><div class="sh"></div><div class="nm" style="color:${d.c}">${esc(d.n)}${a.job?'·'+esc(a.job):''}</div>`+(i===0?`<div class="job">当家</div>`:`<div class="bar"><i style="background:${d.c}"></i></div><div class="st" data-st>待命</div>`);
+  stage.appendChild(w);const sp=new Sprite(a.who,w.querySelector('canvas'),px);sp.play('待机',{loop:true,force:true});
+  const p={a,w,sp,bod:w.querySelector('.bod'),bub:w.querySelector('.bub'),taps:0,tt:0,sleep:false,done:false};p.bub.style.borderColor=d.c;P.push(p);bindTouch(i)});
+ function setSt(i,t,pc,run){const p=P[i];const st=p.w.querySelector('[data-st]');if(st){st.textContent=t;st.style.color=run?'':DATA[p.a.who].c}const bar=p.w.querySelector('.bar');if(bar){bar.classList.toggle('run',!!run);if(pc!=null)bar.firstChild.style.width=pc+'%'}}
+ /* 触摸：点一下 / 连点 / 长按 */
+ function bindTouch(i){const p=P[i];let lp=null,lx=0,ly=0,longed=false;
+  p.w.addEventListener('contextmenu',e=>e.preventDefault());
+  p.w.addEventListener('pointerdown',e=>{au();lastTouch=performance.now();longed=false;lx=e.clientX;ly=e.clientY;ripple(i,lx,ly);
+   lp=setTimeout(()=>{longed=true;onLong(i,lx,ly)},520)});
+  const cancel=()=>{clearTimeout(lp)};
+  p.w.addEventListener('pointerup',e=>{cancel();if(!longed)onTap(i,e.clientX,e.clientY)});
+  p.w.addEventListener('pointerleave',cancel);p.w.addEventListener('pointercancel',cancel)}
+ function wake(i){const p=P[i];if(!p.sleep)return false;p.sleep=false;p.sp.setBase(p.a.status==='running'&&!p.done?'干活':'待机');p.sp.play('被点一下',{force:true});bubble(i,pick(L(i).wake)||pick(L(i).tap));squash(i,'shake');return true}
+ const L=i=>DATA[P[i].a.who].lines;
+ function onTap(i,x,y){const p=P[i];const now=performance.now();if(now<(p.cool||0))return;SFX.tap(p.a.who);vib(12);squash(i);
+  if(wake(i))return;
+  p.taps=(now-p.tt<900)?p.taps+1:1;p.tt=now;
+  if(p.taps>=3){p.taps=0;p.cool=now+1500;SFX.mad();vib([30,30,30]);squash(i,'shake');p.sp.play('出错被退回',{force:true});bubble(i,pick(L(i).mad));fx(i,['!','#','!!'],4);return}
+  if(p.taps===1){p.sp.play(i===0?'说话':'被点一下');bubble(i,pick(L(i).tap));fx(i,GLY[p.a.who],3,x,y);openCard(i)}}
+ function onLong(i,x,y){const p=P[i];vib([15,40,15]);SFX.pop();wake(i);
+  const inter=Object.keys(L(i).inter||{}).filter(n=>p.sp.has(n));
+  if(!inter.length){p.sp.play('交回庆祝',{prio:3});bubble(i,pick(L(i).long)||pick(L(i).tap));fx(i,GLY[p.a.who],5);return}
+  const n=pick(inter);p.sp.play(n,{prio:3,force:true});bubble(i,L(i).inter[n]);fx(i,['♥','♡','✦'],6,x,y)}
+ /* 报告卡 */
+ function openCard(i){const p=P[i],a=p.a,d=DATA[a.who];P.forEach((q,j)=>q.w.classList.toggle('sel',j===i));
+  if(i===0){const tot=agents.reduce((x,y)=>x+(y.tokens||0),0);$('xc').innerHTML=`<div class="card"><div class="nm" style="font-size:15px">小克的总账</div>${agents.map(g=>{const dd=DATA[g.who];const pc=tot?Math.round((g.tokens||0)/tot*100):0;return `<div style="display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px"><span style="width:88px">${esc(dd.n)}·${esc(g.job||'')}</span><span style="flex:1;height:8px;background:var(--bg-neutral,#eee);border-radius:4px;overflow:hidden"><i style="display:block;height:100%;width:${pc}%;background:${dd.c}"></i></span><span style="width:52px;text-align:right">${((g.tokens||0)/1e4).toFixed(1)}万</span></div>`}).join('')}${(cfg.summary||[]).map(t=>`<div class="li">${esc(t)}</div>`).join('')}<div class="row" style="margin-top:8px"><button data-read>听总结</button></div></div>`;
+   $('xc').querySelector('[data-read]').onclick=()=>{P[0].sp.play('说话');bubble(0,cfg.summary_say||(cfg.summary||[]).join('。'))};return}
+  const inter=Object.keys(L(i).inter||{}).filter(n=>p.sp.has(n));
+  $('xc').innerHTML=`<div class="card"><div class="nm" style="font-size:15px;color:${d.c}">${esc(d.n)}·${esc(a.job||'')} 的报告</div><div class="job">${esc(a.task||'')}</div><div class="kv"><div>模型<b>${esc(a.model||d.model)}</b></div><div>消耗<b>${(a.tokens||0).toLocaleString()}</b></div><div>耗时<b>${a.secs||0}s</b></div><div>状态<b>${a.status==='running'&&!p.done?'干活中':'已交回'}</b></div></div>${(a.report||[]).map(t=>`<div class="li">${esc(t)}</div>`).join('')}<div class="row" style="margin-top:8px"><button data-read>听她念</button>${inter.map(n=>`<button data-int="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`;
+  $('xc').querySelector('[data-read]').onclick=()=>{p.sp.play('说话');bubble(i,(a.report||[]).join('。')||'还没有报告。')};
+  $('xc').querySelectorAll('[data-int]').forEach(b=>b.onclick=()=>{SFX.pop();vib(15);wake(i);p.sp.play(b.dataset.int,{prio:3,force:true});bubble(i,L(i).inter[b.dataset.int]);fx(i,['♥','✦'],4)})}
+ /* 闲时行为：随机小动作、自言自语、没人理就打瞌睡 */
+ let idleT;function idleLoop(){clearTimeout(idleT);idleT=setTimeout(()=>{if(!el.isConnected)return;const quiet=performance.now()-lastTouch;
+  const cands=P.map((p,i)=>i).filter(i=>!P[i].sp.busy&&!P[i].sleep&&!(P[i].a.status==='running'&&!P[i].done));
+  if(cands.length){const i=pick(cands),p=P[i];
+   if(quiet>25000&&L(i).sleep.length&&p.sp.has('打瞌睡')&&Math.random()<.5){p.sleep=true;p.sp.setBase('打瞌睡');bubble(i,pick(L(i).sleep),{voice:false});fx(i,['z','Z'],2);SFX.snore()}
+   else if(Math.random()<.55){p.sp.play('待机2',{prio:1});if(Math.random()<.5)bubble(i,pick(L(i).idle),{voice:false})}}
+  P.forEach((p,i)=>{if(p.sleep&&Math.random()<.5)fx(i,['z','Z'],1)});idleLoop()},5000+Math.random()*5000)}
+ function tick(){if(!el.isConnected)return;P.forEach(p=>p.sp.draw());requestAnimationFrame(tick)}requestAnimationFrame(tick);
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
- function cnt(to,ms){const t0=performance.now();const f=n=>{const p=Math.min((n-t0)/ms,1);$('xt').textContent=(to*p/1e4).toFixed(1);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
- async function run(){au();if(window.speechSynthesis)speechSynthesis.cancel();$('xc').innerHTML='';$('xt').textContent='0.0';
-  const K=sprites[0].sp;K.play('收到任务',false,'说话');SFX.go();vib(30);bub('kk',cfg.dispatch_say||('出发！'+agents.map(a=>DATA[a.who].n+(a.task?'去'+a.task:'')).join('，')+'。'));
-  $('xp').textContent=agents.some(a=>a.status==='running')?'分身干活中':'分身已全部交回';
-  await wait(900);
-  for(let i=1;i<=agents.length;i++){const s=sprites[i];s.sp.play('收到任务',false,'干活');setSt(i,'收到',10,DATA[s.a.who].c);await wait(450)}
-  await wait(DUR-400);
-  for(let i=1;i<=agents.length;i++){const s=sprites[i];setSt(i,'干活中',55,'')}
-  if(agents.every(a=>a.status!=='running')){await wait(DUR*1.2);
-   for(let i=1;i<=agents.length;i++){const s=sprites[i];s.sp.play('交回庆祝',false,'待机');setSt(i,'已交回',100,DATA[s.a.who].c);SFX.done();vib([40,40,40]);if(s.a.bye)bub(s.a.who,s.a.bye);await wait(700)}
-   K.play('交回庆祝',false,'待机');SFX.fin();vib([60,40,60,40,160]);cnt(agents.reduce((x,y)=>x+(y.tokens||0),0),900);
-   await wait(900);bub('kk',cfg.finish_say||'全部交回！点她们看报告，点我看总账。')}
-  else{cnt(agents.reduce((x,y)=>x+(y.tokens||0),0),900)}}
- const tg=(id,key,label)=>{const b=$(id);const r=()=>{b.style.opacity=S[key]?1:.45};b.onclick=()=>{S[key]=!S[key];r()};r()};tg('xS','snd');tg('xV','vib');tg('xT','voi');
- $('xr').onclick=run;run();}
+ function cnt(to,ms){const t0=performance.now();const f=n=>{const q=Math.min((n-t0)/ms,1);$('xt').textContent=(to*q/1e4).toFixed(1);if(q<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+ let runId=0;
+ async function run(){const id=++runId;au();if(window.speechSynthesis)speechSynthesis.cancel();$('xc').innerHTML='';$('xt').textContent='0.0';
+  P.forEach((p,i)=>{p.done=false;p.sleep=false;p.sp.setBase('待机');bubble(i,'');if(i)setSt(i,'待命',0)});
+  const K=P[0].sp;K.play('收到任务',{force:true,then:'说话'});SFX.go();vib(30);
+  bubble(0,cfg.dispatch_say||('出发！'+agents.map(a=>DATA[a.who].n+(a.task?'去'+a.task:'')).join('，')+'。'));
+  $('xp').textContent='分身干活中';await wait(1100);if(id!==runId)return;
+  for(let i=1;i<P.length;i++){const p=P[i];p.sp.setBase('干活');p.sp.play('收到任务',{force:true});squash(i);SFX.pop();setSt(i,'收到',12);fx(i,['!'],1);await wait(380);if(id!==runId)return}
+  await wait(DUR-300);if(id!==runId)return;K.setBase('待机');
+  for(let i=1;i<P.length;i++){setSt(i,'干活中',null,true);bubble(i,'',{think:true})}
+  await wait(DUR*1.1);
+  const allDone=agents.every(a=>a.status!=='running');
+  for(let i=1;i<P.length;i++){if(id!==runId)return;const p=P[i];if(p.a.status==='running')continue;p.done=true;p.sp.setBase('待机');p.sp.play('交回庆祝',{force:true});squash(i);setSt(i,'已交回',100);SFX.done();vib([40,40,40]);fx(i,['★','✦','♪'],5);bubble(i,p.a.bye||L(i).bye,{voice:false});await wait(900)}
+  if(id!==runId)return;if(!allDone){cnt(agents.reduce((x,y)=>x+(y.tokens||0),0),900);$('xp').textContent='还有分身在干活';return}
+  K.play('交回庆祝',{force:true});squash(0);SFX.fin();vib([60,40,60,40,160]);fx(0,['★','✦','♥'],7);cnt(agents.reduce((x,y)=>x+(y.tokens||0),0),900);$('xp').textContent='分身已全部交回';
+  await wait(1000);if(id!==runId)return;bubble(0,cfg.finish_say||'全部交回！点她们看报告，点我看总账。');lastTouch=performance.now()}
+ const tg=(id,key)=>{const b=$(id);const r=()=>{b.style.opacity=S[key]?1:.45};b.onclick=()=>{S[key]=!S[key];if(key==='voi'&&!S.voi&&window.speechSynthesis)speechSynthesis.cancel();r()};r()};tg('xbS','snd');tg('xbV','vib');tg('xbT','voi');
+ $('xbR').onclick=run;run();idleLoop();
+ return{run,update(c){Object.assign(cfg,c);if(c.agents){c.agents.forEach((a,j)=>{const p=P[j+1];if(!p)return;Object.assign(p.a,a);if(a.status==='done'&&!p.done){p.done=true;p.sp.setBase('待机');p.sp.play('交回庆祝',{force:true});setSt(j+1,'已交回',100);SFX.done();fx(j+1,['★','✦'],4);bubble(j+1,a.bye||L(j+1).bye)}})}}};
+}
 window.XKBoard={mount,DATA};
 })();
