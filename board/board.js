@@ -4,6 +4,18 @@ const BASE=(window.XK_BASE||'https://cdn.jsdelivr.net/gh/ZhangSAN214/xiaoke-spri
 const FH=120,DUR=2600,STEP=1000/15;
 const ONCE=new Set(['收到任务','交回庆祝','被点一下','出错被退回']);
 const FALLBACK={'被点一下':'说话','出错被退回':'思考','打瞌睡':'思考','待机2':'待机'};
+const GM={kk:{long:'托腮看你',up:'递咖啡',down:'敲你额头',rub:'捏你脸'},
+ xxk:{long:'扑过来抱抱',up:'举牌问早',down:'拽袖子撒娇',rub:'偷偷递小纸条'},
+ hk:{long:'递奶茶',up:'抓双马尾卖萌',down:'戳你就跑',rub:'被摸头'},
+ sb:{long:'托腮倾听',up:'递热可可',down:'盖毯子',rub:'摸摸你的头'},
+ op:{long:'端便当提醒吃饭',up:'帮你系围巾',down:'叉腰念叨早点睡',rub:'整理衣领'},
+ fb:{long:'伸手等你牵',up:'拉墨镜瞥你',down:'靠肩打哈欠',rub:'分你一只耳机'}};
+const GL={long:'长按',up:'上滑',down:'下滑',rub:'左右来回划'};
+const BASEBIND={'被点一下':'单击','说话':'双击','出错被退回':'连点三下','打瞌睡':'25秒不理她','待机':'不操作','待机2':'闲着时自动','收到任务':'派活时','干活':'干活中','思考':'干活中','交回庆祝':'交回时'};
+const KEYS={'待机':'Q','说话':'W','收到任务':'E','干活':'R','交回庆祝':'T','被点一下':'A','思考':'S','出错被退回':'D','打瞌睡':'F','待机2':'G'};
+const IKEYS={long:'Z',up:'X',down:'C',rub:'V'};
+const HAP={'被点一下':[12],'说话':[8,40,8],'出错被退回':[30,30,30,30,70],'交回庆祝':[40,40,40,40,120],'收到任务':[20,60,40],'干活':[6],'思考':[10,90,10],'打瞌睡':[90],'待机':[5],'待机2':[5],
+ long:[15,40,15,40,30],up:[10,30,50],down:[50,30,10],rub:[10,30,10,30,10,30,10]};
 const PRIO={'待机':0,'待机2':1,'打瞌睡':1,'说话':2,'思考':2,'干活':2,'收到任务':4,'交回庆祝':4,'被点一下':3,'出错被退回':5};
 const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pick=a=>a&&a.length?a[Math.floor(Math.random()*a.length)]:'';
@@ -62,9 +74,9 @@ function mount(el,cfg){
  .xkb .bar.run i{width:40%!important;position:absolute;animation:xrun 1.4s steps(14) infinite}
  @keyframes xrun{from{left:-40%}to{left:100%}}
  .xkb .st{font-size:11px;white-space:nowrap}
- .xkb .bub{position:absolute;left:50%;bottom:100%;transform:translate(-50%,0) scale(.6);opacity:0;pointer-events:none;z-index:3;
+ .xkb .bub{white-space:pre-line;text-align:center;position:absolute;left:50%;bottom:100%;transform:translate(-50%,0) scale(.6);opacity:0;pointer-events:none;z-index:3;
    background:var(--surface-1,#fff);color:var(--text-primary,#111);border:2px solid currentColor;border-radius:8px;padding:4px 8px;font-size:12px;line-height:1.35;
-   width:max-content;max-width:150px;white-space:normal;transition:transform .14s steps(3),opacity .14s steps(3);box-shadow:2px 2px 0 rgba(0,0,0,.08);margin-bottom:-6px}
+   width:max-content;max-width:160px;transition:transform .14s steps(3),opacity .14s steps(3);box-shadow:2px 2px 0 rgba(0,0,0,.08);margin-bottom:-6px}
  .xkb .bub.on{opacity:1;transform:translate(-50%,0) scale(1)}
  .xkb .bub:after{content:'';position:absolute;left:calc(50% + var(--tail,0px));top:100%;width:6px;height:6px;margin-left:-4px;background:inherit;border:2px solid;border-color:inherit;border-top:0;border-left:0;transform:translateY(-3px) rotate(45deg)}
  .xkb .bub .bt{color:var(--text-primary,#111)}
@@ -75,6 +87,8 @@ function mount(el,cfg){
  @keyframes xfx{0%{transform:translate(0,0) scale(.6);opacity:1}100%{transform:translate(var(--dx),-46px) scale(1.1);opacity:0}}
  .xkb .rip{position:absolute;pointer-events:none;width:10px;height:10px;margin:-5px 0 0 -5px;border:2px solid;border-radius:50%;z-index:4;animation:xrip .4s steps(5) forwards}
  @keyframes xrip{to{transform:scale(4);opacity:0}}
+ .xkb .bk{display:block;font-size:10px;color:var(--text-secondary,#888);line-height:1.2}
+ .xkb .who{touch-action:none!important}
  .xkb .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.xkb .row button{font-size:12px;padding:4px 10px}
  .xkb .card{background:var(--surface-2,#fff);border:0.5px solid var(--border,#ddd);border-radius:12px;padding:12px 14px;margin-top:10px;animation:xin .2s steps(4)}
  @keyframes xin{from{opacity:0;transform:translateY(6px)}}
@@ -84,7 +98,7 @@ function mount(el,cfg){
  .xkb .hint{font-size:11px;color:var(--text-secondary,#777);text-align:center;margin-top:6px}
  </style><div class="xkb"><div class="stage" id="xs"></div>
  <div class="tot"><div><div class="job">本次消耗</div><b id="xt">0.0</b><span class="job"> 万 token</span></div><div style="text-align:right"><div class="job">${esc(cfg.title||'')}</div><span class="st" id="xp" style="white-space:normal"></span></div></div>
- <div class="hint">点一下打招呼 · 连点三下会生气 · 长按看专属互动</div>
+ <div class="hint">单击打招呼 · 双击说话 · 连点三下生气 · 长按 / 上滑 / 下滑 / 左右来回划是四个专属互动 · 电脑上 1–6 选人再按字母键</div>
  <div class="row" style="margin-top:8px"><button id="xbR">重播</button><button id="xbS">音效</button><button id="xbV">振动</button><button id="xbT">语音</button></div><div id="xc"></div></div>`;
  const $=id=>el.querySelector('#'+id);const stage=$('xs');const cast=[{who:'kk',job:'',task:cfg.title||''}].concat(agents);const P=[];
  let lastTouch=performance.now();
@@ -92,7 +106,7 @@ function mount(el,cfg){
  function bubble(i,text,o){o=o||{};const p=P[i];if(!p)return;clearTimeout(p.bt);clearInterval(p.ti);const b=p.bub;
   if(o.think){b.style.width='';b.style.marginLeft='';b.style.setProperty('--tail','0px');b.className='bub think on';b.innerHTML='<span class="dots"><i>·</i><i>·</i><i>·</i></span>';return}
   if(!text){b.classList.remove('on');return}
-  text=text.replace(/[(（][^)）]*[)）]/g,m=>m.replace(/ /g,'\u00a0'));b.style.width='';b.style.marginLeft='';b.className='bub on';b.innerHTML='<span class="bt"></span>';const bt=b.firstChild;bt.textContent=text;b.style.transition='none';b.style.transform='translate(-50%,0)';const bw=b.offsetWidth;b.style.width=bw+'px';const rr=b.getBoundingClientRect(),er=el.getBoundingClientRect();let sh=0;if(rr.right>er.right-2)sh=er.right-2-rr.right;if(rr.left+sh<er.left+2)sh=er.left+2-rr.left;b.style.marginLeft=sh+'px';b.style.setProperty('--tail',(-sh)+'px');b.style.transform='';void b.offsetWidth;b.style.transition='';bt.textContent='';let k=0;const chars=[...text];
+  text=text.replace(/[(（][^)）]*[)）]/g,m=>m.replace(/ /g,'\u00a0'));{const mm=text.match(/^([\s\S]*?[\u4e00-\u9fa5A-Za-z0-9，。！？…～、]+)\s*([(（][\s\S]*)$/);if(mm&&!/\n/.test(text))text=mm[1]+'\n'+mm[2]}b.style.width='';b.style.marginLeft='';b.className='bub on';b.innerHTML='<span class="bt"></span>';const bt=b.firstChild;bt.textContent=text;b.style.transition='none';b.style.transform='translate(-50%,0)';const bw=b.offsetWidth;b.style.width=bw+'px';const rr=b.getBoundingClientRect(),er=el.getBoundingClientRect();let sh=0;if(rr.right>er.right-2)sh=er.right-2-rr.right;if(rr.left+sh<er.left+2)sh=er.left+2-rr.left;b.style.marginLeft=sh+'px';b.style.setProperty('--tail',(-sh)+'px');b.style.transform='';void b.offsetWidth;b.style.transition='';bt.textContent='';let k=0;const chars=[...text];
   P.forEach((q,j)=>{if(j!==i&&q.bub.classList.contains('on')&&!q.bub.classList.contains('think'))q.bub.classList.remove('on')});
   if(o.voice!==false)speak(p.a.who,text);
   if(o.talk!==false&&!p.sleep)p.sp.play('说话',{prio:2});
@@ -114,33 +128,45 @@ function mount(el,cfg){
   const p={a,w,sp,bod:w.querySelector('.bod'),bub:w.querySelector('.bub'),taps:0,tt:0,sleep:false,done:false};p.bub.style.borderColor=d.c;P.push(p);bindTouch(i)});
  function setSt(i,t,pc,run){const p=P[i];const st=p.w.querySelector('[data-st]');if(st){st.textContent=t;st.style.color=run?'':DATA[p.a.who].c}const bar=p.w.querySelector('.bar');if(bar){bar.classList.toggle('run',!!run);if(pc!=null)bar.firstChild.style.width=pc+'%'}}
  /* 触摸：点一下 / 连点 / 长按 */
- function bindTouch(i){const p=P[i];let lp=null,lx=0,ly=0,longed=false;
+ function bindTouch(i){const p=P[i];let lp=null,sx=0,sy=0,px0=0,dirx=0,rev=0,path=0,longed=false,moved=false;
   p.w.addEventListener('contextmenu',e=>e.preventDefault());
-  p.w.addEventListener('pointerdown',e=>{au();lastTouch=performance.now();longed=false;lx=e.clientX;ly=e.clientY;ripple(i,lx,ly);
-   lp=setTimeout(()=>{longed=true;onLong(i,lx,ly)},520)});
-  const cancel=()=>{clearTimeout(lp)};
-  p.w.addEventListener('pointerup',e=>{cancel();if(!longed)onTap(i,e.clientX,e.clientY)});
-  p.w.addEventListener('pointerleave',cancel);p.w.addEventListener('pointercancel',cancel)}
+  p.w.addEventListener('pointerdown',e=>{au();lastTouch=performance.now();longed=false;moved=false;sx=px0=e.clientX;sy=e.clientY;dirx=0;rev=0;path=0;ripple(i,sx,sy);try{p.w.setPointerCapture(e.pointerId)}catch(_){}
+   lp=setTimeout(()=>{if(!moved){longed=true;gesture(i,'long',sx,sy)}},520)});
+  p.w.addEventListener('pointermove',e=>{if(lp===null)return;const dx=e.clientX-px0;path+=Math.abs(dx);if(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10){moved=true;clearTimeout(lp)}
+   if(Math.abs(dx)>6){const d=Math.sign(dx);if(dirx&&d!==dirx)rev++;dirx=d;px0=e.clientX}});
+  const end=e=>{clearTimeout(lp);if(lp===null)return;lp=null;if(longed)return;const dx=e.clientX-sx,dy=e.clientY-sy;
+   if(rev>=2&&path>60)return gesture(i,'rub',e.clientX,e.clientY);
+   if(Math.abs(dy)>36&&Math.abs(dy)>Math.abs(dx))return gesture(i,dy<0?'up':'down',e.clientX,e.clientY);
+   if(!moved)onTap(i,e.clientX,e.clientY)};
+  p.w.addEventListener('pointerup',end);p.w.addEventListener('pointercancel',()=>{clearTimeout(lp);lp=null})}
+ function gesture(i,g,x,y){const n=(GM[P[i].a.who]||{})[g];lastTouch=performance.now();sel(i);if(n&&P[i].sp.has(n))return doAct(i,n,{x,y,prio:3});
+  vib(HAP[g]);SFX.pop();P[i].sp.play('交回庆祝',{prio:3});squash(i);bubble(i,(n?((L(i).inter||{})[n]+'\n（这个动作还在画哦）'):pick(L(i).long||L(i).tap)),{talk:false});fx(i,['♥','✦'],4,x,y)}
+ function sel(i){P.forEach((q,j)=>q.w.classList.toggle('sel',j===i));cur=i}
+ let cur=0;
  function wake(i){const p=P[i];if(!p.sleep)return false;p.sleep=false;p.sp.setBase(p.a.status==='running'&&!p.done?'干活':'待机');p.sp.play('被点一下',{force:true});bubble(i,pick(L(i).wake)||pick(L(i).tap),{talk:false});squash(i,'shake');return true}
  const L=i=>DATA[P[i].a.who].lines;
- function onTap(i,x,y){const p=P[i];const now=performance.now();if(now<(p.cool||0))return;SFX.tap(p.a.who);vib(12);squash(i);
-  if(wake(i))return;
-  p.taps=(now-p.tt<900)?p.taps+1:1;p.tt=now;
-  if(p.taps>=3){p.taps=0;p.cool=now+1500;SFX.mad();vib([30,30,30]);squash(i,'shake');p.sp.play('出错被退回',{force:true});bubble(i,pick(L(i).mad),{talk:false});fx(i,['!','#','!!'],4);return}
-  if(p.taps===1){p.sp.play(i===0?'说话':'被点一下');bubble(i,pick(L(i).tap),{talk:false});fx(i,GLY[p.a.who],3,x,y);openCard(i)}}
+ const gk=(i,n)=>{const g=GM[P[i].a.who]||{};return Object.keys(g).find(k=>g[k]===n)};
+ function doAct(i,n,o){o=o||{};const p=P[i];if(!p.sp.has(n)&&!o.fb)return false;if(n!=='被点一下')wake(i);const g=gk(i,n);vib(HAP[n]||HAP[g]||[15,40,15]);if(g){SFX.pop();fx(i,['♥','♡','✦'],5,o.x,o.y)}else if(n==='交回庆祝'){SFX.done();fx(i,['★','✦','♪'],5)}else if(n==='出错被退回'){SFX.mad();fx(i,['!','#'],3)}else SFX.tap(p.a.who);p.sp.play(n,{prio:o.prio||5,force:true});squash(i,n==='出错被退回'?'shake':'sq');const ln=(L(i).inter||{})[n]||pick((L(i).acts||{})[n]);if(ln)bubble(i,ln,{talk:false});return true}
+ function onTap(i,x,y){const p=P[i];const now=performance.now();if(now<(p.cool||0))return;squash(i);
+  if(wake(i)){vib(HAP['被点一下']);return}
+  p.taps=(now-p.tt<380)?p.taps+1:1;p.tt=now;
+  if(p.taps>=3){p.taps=0;p.cool=now+1500;vib(HAP['出错被退回']);SFX.mad();squash(i,'shake');p.sp.play(p.sp.has('出错被退回')?'出错被退回':'思考',{force:true});bubble(i,pick(L(i).mad),{talk:false});fx(i,['!','#','!!'],4);return}
+  if(p.taps===2){vib(HAP['说话']);SFX.tap(p.a.who);p.sp.play('说话',{force:true,prio:3});bubble(i,pick(L(i).acts['说话']),{talk:false});return}
+  vib(HAP['被点一下']);SFX.tap(p.a.who);p.sp.play(i===0&&!p.sp.has('被点一下')?'说话':'被点一下',{prio:3});bubble(i,pick(L(i).tap),{talk:false});fx(i,GLY[p.a.who],3,x,y);openCard(i)}
  function onLong(i,x,y){const p=P[i];vib([15,40,15]);SFX.pop();wake(i);
   const inter=Object.keys(L(i).inter||{}).filter(n=>p.sp.has(n));
   if(!inter.length){p.sp.play('交回庆祝',{prio:3});bubble(i,pick(L(i).long)||pick(L(i).tap));fx(i,GLY[p.a.who],5);return}
   const n=pick(inter);p.sp.play(n,{prio:3,force:true});bubble(i,L(i).inter[n],{talk:false});fx(i,['♥','♡','✦'],6,x,y)}
  /* 报告卡 */
- function openCard(i){const p=P[i],a=p.a,d=DATA[a.who];P.forEach((q,j)=>q.w.classList.toggle('sel',j===i));
-  if(i===0){const tot=agents.reduce((x,y)=>x+(y.tokens||0),0);$('xc').innerHTML=`<div class="card"><div class="nm" style="font-size:15px">小克的总账</div>${agents.map(g=>{const dd=DATA[g.who];const pc=tot?Math.round((g.tokens||0)/tot*100):0;return `<div style="display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px"><span style="width:88px">${esc(dd.n)}·${esc(g.job||'')}</span><span style="flex:1;height:8px;background:var(--bg-neutral,#eee);border-radius:4px;overflow:hidden"><i style="display:block;height:100%;width:${pc}%;background:${dd.c}"></i></span><span style="width:52px;text-align:right">${((g.tokens||0)/1e4).toFixed(1)}万</span></div>`}).join('')}${(cfg.summary||[]).map(t=>`<div class="li">${esc(t)}</div>`).join('')}<div class="row" style="margin-top:8px"><button data-read>听总结</button></div><div class="job" style="margin-top:10px">全部动作</div><div class="row" style="justify-content:flex-start;margin-top:4px">${Object.keys(L(0).acts).map(n=>P[0].sp.has(n)?`<button data-act="${esc(n)}">${esc(n)}</button>`:`<button disabled title="明天重画后补上" style="opacity:.45">${esc(n)}·待画</button>`).join('')}</div></div>`;
-   $('xc').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{SFX.pop();P[0].sp.play(b.dataset.act,{prio:6,force:true});squash(0);bubble(0,pick(L(0).acts[b.dataset.act]),{talk:false})});
+ function bindOf(i,n){const g=gk(i,n);const k=g?IKEYS[g]:KEYS[n];return (g?GL[g]:(BASEBIND[n]||''))+(k?' · '+k:'')}
+ function openCard(i){cur=i;const p=P[i],a=p.a,d=DATA[a.who];P.forEach((q,j)=>q.w.classList.toggle('sel',j===i));
+  if(i===0){const tot=agents.reduce((x,y)=>x+(y.tokens||0),0);$('xc').innerHTML=`<div class="card"><div class="nm" style="font-size:15px">小克的总账</div>${agents.map(g=>{const dd=DATA[g.who];const pc=tot?Math.round((g.tokens||0)/tot*100):0;return `<div style="display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px"><span style="width:88px">${esc(dd.n)}·${esc(g.job||'')}</span><span style="flex:1;height:8px;background:var(--bg-neutral,#eee);border-radius:4px;overflow:hidden"><i style="display:block;height:100%;width:${pc}%;background:${dd.c}"></i></span><span style="width:52px;text-align:right">${((g.tokens||0)/1e4).toFixed(1)}万</span></div>`}).join('')}${(cfg.summary||[]).map(t=>`<div class="li">${esc(t)}</div>`).join('')}<div class="row" style="margin-top:8px"><button data-read>听总结</button></div><div class="job" style="margin-top:10px">全部动作（下面小字是绑定的手势 · 键盘键）</div><div class="row" style="justify-content:flex-start;margin-top:4px">${Object.keys(L(0).acts).map(n=>P[0].sp.has(n)?`<button data-act="${esc(n)}">${esc(n)}<span class="bk">${esc(bindOf(0,n))}</span></button>`:`<button disabled title="明天重画后补上" style="opacity:.45">${esc(n)}<span class="bk">待画</span></button>`).join('')}</div></div>`;
+   $('xc').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{SFX.pop();doAct(0,b.dataset.act,{prio:6})});
    $('xc').querySelector('[data-read]').onclick=()=>{P[0].sp.play('说话');bubble(0,cfg.summary_say||(cfg.summary||[]).join('。'))};return}
   const inter=Object.keys(L(i).inter||{}).filter(n=>p.sp.has(n));
-  $('xc').innerHTML=`<div class="card"><div class="nm" style="font-size:15px;color:${d.c}">${esc(d.n)}·${esc(a.job||'')} 的报告</div><div class="job">${esc(a.task||'')}</div><div class="kv"><div>模型<b>${esc(a.model||d.model)}</b></div><div>消耗<b>${(a.tokens||0).toLocaleString()}</b></div><div>耗时<b>${a.secs||0}s</b></div><div>状态<b>${a.status==='running'&&!p.done?'干活中':'已交回'}</b></div></div>${(a.report||[]).map(t=>`<div class="li">${esc(t)}</div>`).join('')}<div class="row" style="margin-top:8px"><button data-read>听她念</button>${inter.map(n=>`<button data-int="${esc(n)}">${esc(n)}</button>`).join('')}</div><div class="job" style="margin-top:10px">全部动作</div><div class="row" style="justify-content:flex-start;margin-top:4px">${Object.keys(L(i).acts).map(n=>p.sp.has(n)?`<button data-act="${esc(n)}">${esc(n)}</button>`:`<button disabled title="还没画" style="opacity:.45">${esc(n)}·待画</button>`).join('')}</div></div>`;
+  $('xc').innerHTML=`<div class="card"><div class="nm" style="font-size:15px;color:${d.c}">${esc(d.n)}·${esc(a.job||'')} 的报告</div><div class="job">${esc(a.task||'')}</div><div class="kv"><div>模型<b>${esc(a.model||d.model)}</b></div><div>消耗<b>${(a.tokens||0).toLocaleString()}</b></div><div>耗时<b>${a.secs||0}s</b></div><div>状态<b>${a.status==='running'&&!p.done?'干活中':'已交回'}</b></div></div>${(a.report||[]).map(t=>`<div class="li">${esc(t)}</div>`).join('')}<div class="row" style="margin-top:8px"><button data-read>听她念</button></div><div class="job" style="margin-top:10px">全部动作（下面小字是绑定的手势 · 键盘键）</div><div class="row" style="justify-content:flex-start;margin-top:4px">${Object.keys(L(i).acts).map(n=>p.sp.has(n)?`<button data-act="${esc(n)}">${esc(n)}<span class="bk">${esc(bindOf(i,n))}</span></button>`:`<button disabled title="还没画" style="opacity:.45">${esc(n)}<span class="bk">待画</span></button>`).join('')}</div></div>`;
   $('xc').querySelector('[data-read]').onclick=()=>{p.sp.play('说话');bubble(i,(a.report||[]).join('。')||'还没有报告。')};
-  $('xc').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{SFX.pop();wake(i);const n=b.dataset.act;p.sp.play(n,{prio:6,force:true});squash(i);bubble(i,pick(L(i).acts[n]),{talk:false})});
+  $('xc').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{SFX.pop();wake(i);doAct(i,b.dataset.act,{prio:6})});
   $('xc').querySelectorAll('[data-int]').forEach(b=>b.onclick=()=>{SFX.pop();vib(15);wake(i);p.sp.play(b.dataset.int,{prio:3,force:true});bubble(i,L(i).inter[b.dataset.int],{talk:false});fx(i,['♥','✦'],4)})}
  /* 闲时行为：随机小动作、自言自语、没人理就打瞌睡 */
  let workT=setInterval(()=>{if(!el.isConnected)return clearInterval(workT);P.forEach(p=>{if(p.a.status==='running'&&p.working&&!p.sleep){p.flip=!p.flip;p.sp.setBase(p.flip?'思考':'干活');const i=P.indexOf(p);if(Math.random()<.35)bubble(i,pick(L(i).acts[p.flip?'思考':'干活']),{voice:false,talk:false})}})},DUR*2);
@@ -171,6 +197,11 @@ function mount(el,cfg){
   K.play('交回庆祝',{force:true});squash(0);SFX.fin();vib([60,40,60,40,160]);fx(0,['★','✦','♥'],7);cnt(agents.reduce((x,y)=>x+(y.tokens||0),0),900);$('xp').textContent='分身已全部交回';
   await wait(1000);if(id!==runId)return;bubble(0,cfg.finish_say||'全部交回！点她们看报告，点我看总账。');lastTouch=performance.now()}
  const tg=(id,key)=>{const b=$(id);const r=()=>{b.style.opacity=S[key]?1:.45};b.onclick=()=>{S[key]=!S[key];if(key==='voi'&&!S.voi&&window.speechSynthesis)speechSynthesis.cancel();r()};r()};tg('xbS','snd');tg('xbV','vib');tg('xbT','voi');
+ window.addEventListener('keydown',e=>{if(!el.isConnected||e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toUpperCase();
+  if(/^[1-6]$/.test(k)&&P[+k-1]){sel(+k-1);openCard(+k-1);return}
+  if(k==='ARROWRIGHT'||k==='ARROWLEFT'){const j=(cur+(k==='ARROWRIGHT'?1:P.length-1))%P.length;sel(j);openCard(j);return}
+  const g=Object.keys(IKEYS).find(x=>IKEYS[x]===k);if(g)return gesture(cur,g);
+  const n=Object.keys(KEYS).find(x=>KEYS[x]===k);if(n){doAct(cur,n,{prio:6,fb:true})}});
  $('xbR').onclick=run;run();idleLoop();
  return{run,update(c){Object.assign(cfg,c);if(c.agents){c.agents.forEach((a,j)=>{const p=P[j+1];if(!p)return;Object.assign(p.a,a);if(a.status==='done'&&!p.done){p.done=true;p.sp.setBase('待机');p.sp.play('交回庆祝',{force:true});setSt(j+1,'已交回',100);SFX.done();fx(j+1,['★','✦'],4);bubble(j+1,a.bye||L(j+1).bye)}})}}};
 }
