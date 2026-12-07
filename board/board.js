@@ -41,12 +41,12 @@ class Sprite{
 /* ---------- 看板 ---------- */
 function mount(el,cfg){
  const agents=cfg.agents||[];const BOX=Math.max(...Object.values(DATA).map(x=>x.fw));
- const avail=Math.min(el.clientWidth||360,640)-20;const n=agents.length+1;
- const px=Math.max(.8,Math.min(1.8,(avail-n*8)/(n*BOX)));
+ const avail=Math.min(el.clientWidth||360,640)-12;const n=agents.length+1;const perRow=n<=3?n:Math.ceil(n/2);
+ const px=Math.max(.7,Math.min(1.8,(avail-perRow*6)/(perRow*BOX)));
  el.innerHTML=`<style>
  .xkb{font-size:13px;line-height:1.5;user-select:none;-webkit-user-select:none}
  .xkb canvas{image-rendering:pixelated;display:block;margin:0 auto;pointer-events:none}
- .xkb .stage{position:relative;display:flex;gap:4px;justify-content:center;align-items:flex-end;padding:64px 0 6px;overflow:visible}
+ .xkb .stage{position:relative;display:flex;flex-wrap:wrap;column-gap:2px;row-gap:58px;justify-content:center;align-items:flex-end;padding:64px 0 6px;overflow:visible}
  .xkb .who{position:relative;text-align:center;border-radius:12px;padding:4px 2px 6px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:0.5px solid transparent;transition:border-color .2s}
  .xkb .who.sel{border-color:var(--border-strong,#ccc)}
  .xkb .bod{position:relative;transform-origin:50% 100%}
@@ -83,7 +83,7 @@ function mount(el,cfg){
  .xkb .tot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:4px}.xkb .tot b{font-size:22px;font-weight:500;font-family:var(--font-mono,monospace)}
  .xkb .hint{font-size:11px;color:var(--text-secondary,#777);text-align:center;margin-top:6px}
  </style><div class="xkb"><div class="stage" id="xs"></div>
- <div class="tot"><div><div class="job">本次消耗</div><b id="xt">0.0</b><span class="job"> 万 token</span></div><div style="text-align:right"><div class="job">${esc(cfg.title||'')}</div><span class="st" id="xp"></span></div></div>
+ <div class="tot"><div><div class="job">本次消耗</div><b id="xt">0.0</b><span class="job"> 万 token</span></div><div style="text-align:right"><div class="job">${esc(cfg.title||'')}</div><span class="st" id="xp" style="white-space:normal"></span></div></div>
  <div class="hint">点一下打招呼 · 连点三下会生气 · 长按看专属互动</div>
  <div class="row" style="margin-top:8px"><button id="xbR">重播</button><button id="xbS">音效</button><button id="xbV">振动</button><button id="xbT">语音</button></div><div id="xc"></div></div>`;
  const $=id=>el.querySelector('#'+id);const stage=$('xs');const cast=[{who:'kk',job:'',task:cfg.title||''}].concat(agents);const P=[];
@@ -95,6 +95,7 @@ function mount(el,cfg){
   b.className='bub on';b.innerHTML='<span class="bt"></span>';const bt=b.firstChild;let k=0;const chars=[...text];
   P.forEach((q,j)=>{if(j!==i&&q.bub.classList.contains('on')&&!q.bub.classList.contains('think'))q.bub.classList.remove('on')});
   if(o.voice!==false)speak(p.a.who,text);
+  if(o.talk!==false&&!p.sleep)p.sp.play('说话',{prio:2});
   p.ti=setInterval(()=>{bt.textContent=chars.slice(0,++k).join('');if(k%2)SFX.blip(p.a.who);if(k>=chars.length)clearInterval(p.ti)},RM?1:45);
   p.bt=setTimeout(()=>{if(p.a.status==='running'&&!p.done)bubble(i,'',{think:true});else b.classList.remove('on')},Math.max(1800,chars.length*45+1600))}
  /* 粒子和水波 */
@@ -133,15 +134,18 @@ function mount(el,cfg){
   const n=pick(inter);p.sp.play(n,{prio:3,force:true});bubble(i,L(i).inter[n]);fx(i,['♥','♡','✦'],6,x,y)}
  /* 报告卡 */
  function openCard(i){const p=P[i],a=p.a,d=DATA[a.who];P.forEach((q,j)=>q.w.classList.toggle('sel',j===i));
-  if(i===0){const tot=agents.reduce((x,y)=>x+(y.tokens||0),0);$('xc').innerHTML=`<div class="card"><div class="nm" style="font-size:15px">小克的总账</div>${agents.map(g=>{const dd=DATA[g.who];const pc=tot?Math.round((g.tokens||0)/tot*100):0;return `<div style="display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px"><span style="width:88px">${esc(dd.n)}·${esc(g.job||'')}</span><span style="flex:1;height:8px;background:var(--bg-neutral,#eee);border-radius:4px;overflow:hidden"><i style="display:block;height:100%;width:${pc}%;background:${dd.c}"></i></span><span style="width:52px;text-align:right">${((g.tokens||0)/1e4).toFixed(1)}万</span></div>`}).join('')}${(cfg.summary||[]).map(t=>`<div class="li">${esc(t)}</div>`).join('')}<div class="row" style="margin-top:8px"><button data-read>听总结</button></div></div>`;
+  if(i===0){const tot=agents.reduce((x,y)=>x+(y.tokens||0),0);$('xc').innerHTML=`<div class="card"><div class="nm" style="font-size:15px">小克的总账</div>${agents.map(g=>{const dd=DATA[g.who];const pc=tot?Math.round((g.tokens||0)/tot*100):0;return `<div style="display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px"><span style="width:88px">${esc(dd.n)}·${esc(g.job||'')}</span><span style="flex:1;height:8px;background:var(--bg-neutral,#eee);border-radius:4px;overflow:hidden"><i style="display:block;height:100%;width:${pc}%;background:${dd.c}"></i></span><span style="width:52px;text-align:right">${((g.tokens||0)/1e4).toFixed(1)}万</span></div>`}).join('')}${(cfg.summary||[]).map(t=>`<div class="li">${esc(t)}</div>`).join('')}<div class="row" style="margin-top:8px"><button data-read>听总结</button></div><div class="job" style="margin-top:10px">全部动作</div><div class="row" style="justify-content:flex-start;margin-top:4px">${d.acts.map(x=>`<button data-act="${esc(x[0])}">${esc(x[0])}</button>`).join('')}</div></div>`;
+   $('xc').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{SFX.pop();P[0].sp.play(b.dataset.act,{prio:6,force:true});squash(0)});
    $('xc').querySelector('[data-read]').onclick=()=>{P[0].sp.play('说话');bubble(0,cfg.summary_say||(cfg.summary||[]).join('。'))};return}
   const inter=Object.keys(L(i).inter||{}).filter(n=>p.sp.has(n));
-  $('xc').innerHTML=`<div class="card"><div class="nm" style="font-size:15px;color:${d.c}">${esc(d.n)}·${esc(a.job||'')} 的报告</div><div class="job">${esc(a.task||'')}</div><div class="kv"><div>模型<b>${esc(a.model||d.model)}</b></div><div>消耗<b>${(a.tokens||0).toLocaleString()}</b></div><div>耗时<b>${a.secs||0}s</b></div><div>状态<b>${a.status==='running'&&!p.done?'干活中':'已交回'}</b></div></div>${(a.report||[]).map(t=>`<div class="li">${esc(t)}</div>`).join('')}<div class="row" style="margin-top:8px"><button data-read>听她念</button>${inter.map(n=>`<button data-int="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`;
+  $('xc').innerHTML=`<div class="card"><div class="nm" style="font-size:15px;color:${d.c}">${esc(d.n)}·${esc(a.job||'')} 的报告</div><div class="job">${esc(a.task||'')}</div><div class="kv"><div>模型<b>${esc(a.model||d.model)}</b></div><div>消耗<b>${(a.tokens||0).toLocaleString()}</b></div><div>耗时<b>${a.secs||0}s</b></div><div>状态<b>${a.status==='running'&&!p.done?'干活中':'已交回'}</b></div></div>${(a.report||[]).map(t=>`<div class="li">${esc(t)}</div>`).join('')}<div class="row" style="margin-top:8px"><button data-read>听她念</button>${inter.map(n=>`<button data-int="${esc(n)}">${esc(n)}</button>`).join('')}</div><div class="job" style="margin-top:10px">全部动作</div><div class="row" style="justify-content:flex-start;margin-top:4px">${d.acts.map(x=>x[0]).filter(n=>!inter.includes(n)).map(n=>`<button data-act="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`;
   $('xc').querySelector('[data-read]').onclick=()=>{p.sp.play('说话');bubble(i,(a.report||[]).join('。')||'还没有报告。')};
+  $('xc').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{SFX.pop();wake(i);const n=b.dataset.act;p.sp.play(n,{prio:6,force:true});squash(i)});
   $('xc').querySelectorAll('[data-int]').forEach(b=>b.onclick=()=>{SFX.pop();vib(15);wake(i);p.sp.play(b.dataset.int,{prio:3,force:true});bubble(i,L(i).inter[b.dataset.int]);fx(i,['♥','✦'],4)})}
  /* 闲时行为：随机小动作、自言自语、没人理就打瞌睡 */
+ let workT=setInterval(()=>{if(!el.isConnected)return clearInterval(workT);P.forEach(p=>{if(p.a.status==='running'&&p.working&&!p.sleep){p.flip=!p.flip;p.sp.setBase(p.flip?'思考':'干活')}})},DUR*2);
  let idleT;function idleLoop(){clearTimeout(idleT);idleT=setTimeout(()=>{if(!el.isConnected)return;const quiet=performance.now()-lastTouch;
-  const cands=P.map((p,i)=>i).filter(i=>!P[i].sp.busy&&!P[i].sleep&&!(P[i].a.status==='running'&&!P[i].done));
+  const cands=P.map((p,i)=>i).filter(i=>!P[i].sp.busy&&!P[i].sleep&&!(P[i].a.status!=='done'&&P[i].working));
   if(cands.length){const i=pick(cands),p=P[i];
    if(quiet>25000&&L(i).sleep.length&&p.sp.has('打瞌睡')&&Math.random()<.5){p.sleep=true;p.sp.setBase('打瞌睡');bubble(i,pick(L(i).sleep),{voice:false});fx(i,['z','Z'],2);SFX.snore()}
    else if(Math.random()<.55){p.sp.play('待机2',{prio:1});if(Math.random()<.5)bubble(i,pick(L(i).idle),{voice:false})}}
@@ -151,16 +155,18 @@ function mount(el,cfg){
  function cnt(to,ms){const t0=performance.now();const f=n=>{const q=Math.min((n-t0)/ms,1);$('xt').textContent=(to*q/1e4).toFixed(1);if(q<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
  let runId=0;
  async function run(){const id=++runId;au();if(window.speechSynthesis)speechSynthesis.cancel();$('xc').innerHTML='';$('xt').textContent='0.0';
-  P.forEach((p,i)=>{p.done=false;p.sleep=false;p.sp.setBase('待机');bubble(i,'');if(i)setSt(i,'待命',0)});
+  P.forEach((p,i)=>{p.done=false;p.sleep=false;p.working=false;if(p.a._st)p.a.status=p.a._st;else p.a._st=p.a.status;p.sp.setBase('待机');bubble(i,'');if(i)setSt(i,'待命',0)});
   const K=P[0].sp;K.play('收到任务',{force:true,then:'说话'});SFX.go();vib(30);
   bubble(0,cfg.dispatch_say||('出发！'+agents.map(a=>DATA[a.who].n+(a.task?'去'+a.task:'')).join('，')+'。'));
   $('xp').textContent='分身干活中';await wait(1100);if(id!==runId)return;
   for(let i=1;i<P.length;i++){const p=P[i];p.sp.setBase('干活');p.sp.play('收到任务',{force:true});squash(i);SFX.pop();setSt(i,'收到',12);fx(i,['!'],1);await wait(380);if(id!==runId)return}
   await wait(DUR-300);if(id!==runId)return;K.setBase('待机');
-  for(let i=1;i<P.length;i++){setSt(i,'干活中',null,true);bubble(i,'',{think:true})}
-  await wait(DUR*1.1);
+  for(let i=1;i<P.length;i++){P[i].working=true;setSt(i,'干活中',null,true);bubble(i,'',{think:true})}
+  await wait(DUR*1.1);if(id!==runId)return;
+  for(let i=1;i<P.length;i++){const p=P[i];if(p.a.status!=='retry')continue;p.sp.play('出错被退回',{force:true});squash(i,'shake');SFX.mad();vib([30,30,30]);fx(i,['!','?'],3);setSt(i,'被退回，重做中',30,true);bubble(i,p.a.retry_say||'呜…被退回了，我重做。',{voice:false,talk:false});p.a.status='running';await wait(900)}
+  await wait(DUR*.6);
   const allDone=agents.every(a=>a.status!=='running');
-  for(let i=1;i<P.length;i++){if(id!==runId)return;const p=P[i];if(p.a.status==='running')continue;p.done=true;p.sp.setBase('待机');p.sp.play('交回庆祝',{force:true});squash(i);setSt(i,'已交回',100);SFX.done();vib([40,40,40]);fx(i,['★','✦','♪'],5);bubble(i,p.a.bye||L(i).bye,{voice:false});await wait(900)}
+  for(let i=1;i<P.length;i++){if(id!==runId)return;const p=P[i];if(p.a.status==='running')continue;p.done=true;p.working=false;p.sp.setBase('待机');p.sp.play('交回庆祝',{force:true});squash(i);setSt(i,'已交回',100);SFX.done();vib([40,40,40]);fx(i,['★','✦','♪'],5);bubble(i,p.a.bye||L(i).bye,{voice:false});await wait(900)}
   if(id!==runId)return;if(!allDone){cnt(agents.reduce((x,y)=>x+(y.tokens||0),0),900);$('xp').textContent='还有分身在干活';return}
   K.play('交回庆祝',{force:true});squash(0);SFX.fin();vib([60,40,60,40,160]);fx(0,['★','✦','♥'],7);cnt(agents.reduce((x,y)=>x+(y.tokens||0),0),900);$('xp').textContent='分身已全部交回';
   await wait(1000);if(id!==runId)return;bubble(0,cfg.finish_say||'全部交回！点她们看报告，点我看总账。');lastTouch=performance.now()}
