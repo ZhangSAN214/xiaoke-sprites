@@ -20,11 +20,10 @@ const PRIO={'待机':0,'待机2':1,'打瞌睡':1,'说话':2,'思考':2,'干活':
 const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pick=a=>a&&a.length?a[Math.floor(Math.random()*a.length)]:'';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const imgs={};const LOADLOG=[];function viaImg(k,r){let n=0;const go=()=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{LOADLOG.push(k+':图ok');r(im)};im.onerror=()=>{n++;if(n<6){setTimeout(go,600*n)}else{LOADLOG.push(k+':图失败');r(null)}};im.src=BASE+k+(window.XK_SUFFIX||'')+'.png?v='+(window.XK_VER||'1796711978')+(n?'&r='+n+'_'+Date.now():'')};go()}
+const imgs={};const LOADLOG=[];function viaImg(k,r){let n=0;const go=()=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{LOADLOG.push(k+':图ok');r(im)};im.onerror=()=>{n++;if(n<6){setTimeout(go,600*n)}else{LOADLOG.push(k+':图失败');r(null)}};im.src=BASE+k+(window.XK_SUFFIX||'')+'.png?v='+(window.XK_VER||'1796712038')+(n?'&r='+n+'_'+Date.now():'')};go()}
 function load(k){return imgs[k]||(imgs[k]=new Promise(r=>{const X=window.XKS=window.XKS||{};const fromData=()=>{const im=new Image();im.onload=()=>{LOADLOG.push(k+':ok');r(im)};im.onerror=()=>{LOADLOG.push(k+':数据坏');viaImg(k,r)};im.src=X[k]};
  if(X[k])return fromData();if(!window.XK_JS)return viaImg(k,r);
  let n=0;const go=()=>{const sc=document.createElement('script');sc.src=window.XK_JS+k+(window.XK_SUFFIX||'')+'.js'+(n?'?r='+n+'_'+Date.now():'');sc.onload=()=>{if(X[k])fromData();else{n++;n<5?setTimeout(go,500*n):viaImg(k,r)}};sc.onerror=()=>{n++;LOADLOG.push(k+':脚本重试'+n);n<5?setTimeout(go,500*n):viaImg(k,r)};document.head.appendChild(sc)};go()}))}
- im.onload=()=>{LOADLOG.push(k+':ok'+(n?'(第'+(n+1)+'次)':''));r(im)};im.onerror=()=>{n++;if(n<8){LOADLOG.push(k+':重试'+n);setTimeout(go,600*n)}else{LOADLOG.push(k+':失败');r(null)}};im.src=url};go()}))}
 /* ---------- 声音 / 振动 / 语音 ---------- */
 const S={snd:true,vib:true,voi:true};let ac;
 function au(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}return ac}
