@@ -20,7 +20,7 @@ const PRIO={'待机':0,'待机2':1,'打瞌睡':1,'说话':2,'思考':2,'干活':
 const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pick=a=>a&&a.length?a[Math.floor(Math.random()*a.length)]:'';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const imgs={};function load(k){return imgs[k]||(imgs[k]=new Promise(r=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>r(im);im.onerror=()=>r(null);im.src=BASE+k+'.png?v='+(window.XK_VER||'1796711235')}))}
+const imgs={};function load(k){return imgs[k]||(imgs[k]=new Promise(r=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>r(im);im.onerror=()=>r(null);im.src=BASE+k+'.png?v='+(window.XK_VER||'1796711469')}))}
 /* ---------- 声音 / 振动 / 语音 ---------- */
 const S={snd:true,vib:true,voi:true};let ac;
 function au(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}return ac}
