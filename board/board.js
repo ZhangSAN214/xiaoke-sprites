@@ -152,7 +152,7 @@ function mount(el,cfg){
   p.taps=(now-p.tt<380)?p.taps+1:1;p.tt=now;
   if(p.taps>=3){p.taps=0;p.cool=now+1500;vib(HAP['出错被退回']);SFX.mad();squash(i,'shake');p.sp.play(p.sp.has('出错被退回')?'出错被退回':'思考',{force:true});bubble(i,pick(L(i).mad),{talk:false});fx(i,['!','#','!!'],4);return}
   if(p.taps===2){vib(HAP['说话']);SFX.tap(p.a.who);p.sp.play('说话',{force:true,prio:3});bubble(i,pick(L(i).acts['说话']),{talk:false});return}
-  vib(HAP['被点一下']);SFX.tap(p.a.who);p.sp.play(i===0&&!p.sp.has('被点一下')?'说话':'被点一下',{prio:3});bubble(i,pick(L(i).tap),{talk:false});fx(i,GLY[p.a.who],3,x,y);openCard(i)}
+  vib(HAP['被点一下']);SFX.tap(p.a.who);p.sp.play(i===0&&!p.sp.has('被点一下')?'说话':'被点一下',{prio:3,force:true});bubble(i,pick(L(i).tap),{talk:false});fx(i,GLY[p.a.who],3,x,y);openCard(i)}
  function onLong(i,x,y){const p=P[i];vib([15,40,15]);SFX.pop();wake(i);
   const inter=Object.keys(L(i).inter||{}).filter(n=>p.sp.has(n));
   if(!inter.length){p.sp.play('交回庆祝',{prio:3});bubble(i,pick(L(i).long)||pick(L(i).tap));fx(i,GLY[p.a.who],5);return}
