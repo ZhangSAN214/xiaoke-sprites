@@ -20,7 +20,7 @@ const PRIO={'待机':0,'待机2':1,'打瞌睡':1,'说话':2,'思考':2,'干活':
 const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pick=a=>a&&a.length?a[Math.floor(Math.random()*a.length)]:'';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const imgs={};const LOADLOG=[];function viaImg(k,r){let n=0;const go=()=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{LOADLOG.push(k+':图ok');r(im)};im.onerror=()=>{n++;if(n<6){setTimeout(go,600*n)}else{LOADLOG.push(k+':图失败');r(null)}};im.src=BASE+k+(window.XK_SUFFIX||'')+'.png?v='+(window.XK_VER||'1796712038')+(n?'&r='+n+'_'+Date.now():'')};go()}
+const imgs={};const LOADLOG=[];function viaImg(k,r){let n=0;const go=()=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{LOADLOG.push(k+':图ok');r(im)};im.onerror=()=>{n++;if(n<6){setTimeout(go,600*n)}else{LOADLOG.push(k+':图失败');r(null)}};im.src=BASE+k+(window.XK_SUFFIX||'')+'.png?v='+(window.XK_VER||'1796717630')+(n?'&r='+n+'_'+Date.now():'')};go()}
 function load(k){return imgs[k]||(imgs[k]=new Promise(r=>{const X=window.XKS=window.XKS||{};const fromData=()=>{const im=new Image();im.onload=()=>{LOADLOG.push(k+':ok');r(im)};im.onerror=()=>{LOADLOG.push(k+':数据坏');viaImg(k,r)};im.src=X[k]};
  if(X[k])return fromData();if(!window.XK_JS)return viaImg(k,r);
  let n=0;const go=()=>{const sc=document.createElement('script');sc.src=window.XK_JS+k+(window.XK_SUFFIX||'')+'.js'+(n?'?r='+n+'_'+Date.now():'');sc.onload=()=>{if(X[k])fromData();else{n++;n<5?setTimeout(go,500*n):viaImg(k,r)}};sc.onerror=()=>{n++;LOADLOG.push(k+':脚本重试'+n);n<5?setTimeout(go,500*n):viaImg(k,r)};document.head.appendChild(sc)};go()}))}
@@ -46,13 +46,19 @@ class Sprite{
  seq(n){const a=this.d.acts.find(x=>x[0]===n);const[,st,c]=a;const f=[...Array(c).keys()].map(x=>st+x);return(ONCE.has(n)||c>=16)?f:f.concat(f.slice(1,-1).reverse())}
  get busy(){return this.cur&&!this.cur.loop}
  setBase(n){this.base=this.res(n);if(!this.busy)this.play(this.base,{loop:true,force:true})}
- play(n,o){o=o||{};n=this.res(n);const pr=o.prio!=null?o.prio:(PRIO[n]||2);
+ play(n,o){o=o||{};const n0=n;n=this.res(n);const pr=o.prio!=null?o.prio:(PRIO[n]||2);
   if(!o.force&&this.busy&&this.cur.prio>pr)return false;
+  if(this.onFake)this.onFake(this.has(n0)||n0==='待机'?null:n0);
   this.cur={n,seq:this.seq(n),t0:performance.now(),loop:!!o.loop,prio:pr,then:o.then,cb:o.cb};this.shown=-1;return true}
  frame(now){const c=this.cur;if(!c)return 0;let p=(now-c.t0)/DUR;
   if(p>=1){if(c.loop){c.t0+=DUR*Math.floor(p);p=(now-c.t0)/DUR}else{const cb=c.cb;this.play(c.then||this.base,{loop:true,force:true});if(cb)cb();return this.frame(now)}}
   return c.seq[Math.min(c.seq.length-1,Math.floor(p*c.seq.length))]}
- draw(force){if(!this.im)return;const f=this.frame(performance.now());this.cv.dataset.f=f;this.cv.dataset.n=this.cur&&this.cur.n;if(f===this.shown&&!force)return;this.shown=f;const x=this.ctx;x.imageSmoothingEnabled=false;x.clearRect(0,0,this.box,FH);x.drawImage(this.im,f*this.d.fw,0,this.d.fw,FH,Math.floor((this.box-this.d.fw)/2),0,this.d.fw,FH)}}
+ face(now,f){const F=this.d.face;if(!F||!this.cur)return f;const n=this.cur.n;
+  if(n==='待机'){if(!this.nb)this.nb=now+2000+Math.random()*4000;if(now>this.nb){this.bu=now+160;this.nb=now+2500+Math.random()*3500}
+   if(F.blink!=null&&now<this.bu)return F.blink;
+   if(F.talk!=null&&now<(this.tu||0))return (Math.floor(now/110)%2)?F.talk:F.base}
+  return f}
+ draw(force){if(!this.im)return;const now=performance.now();const f=this.face(now,this.frame(now));this.cv.dataset.f=f;this.cv.dataset.n=this.cur&&this.cur.n;if(f===this.shown&&!force)return;this.shown=f;const x=this.ctx;x.imageSmoothingEnabled=false;x.clearRect(0,0,this.box,FH);x.drawImage(this.im,f*this.d.fw,0,this.d.fw,FH,Math.floor((this.box-this.d.fw)/2),0,this.d.fw,FH)}}
 /* ---------- 看板 ---------- */
 function mount(el,cfg){
  const agents=cfg.agents||[];const BOX=Math.max(...Object.values(DATA).map(x=>x.fw));
@@ -69,6 +75,14 @@ function mount(el,cfg){
  @keyframes xsq{0%{transform:scale(1,1)}30%{transform:scale(1.06,.92)}65%{transform:scale(.97,1.05)}100%{transform:scale(1,1)}}
  .xkb .bod.shake{animation:xsh .3s steps(6)}
  @keyframes xsh{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}50%{transform:translateX(3px)}75%{transform:translateX(-2px)}}
+ .xkb .bod.fk-hop{animation:xhop .45s steps(4) 3}
+ @keyframes xhop{50%{transform:translateY(-6px)}}
+ .xkb .bod.fk-shake{animation:xsh .3s steps(6) 3}
+ .xkb .bod.fk-sway{animation:xsway 1.2s steps(8) 2;transform-origin:50% 100%}
+ @keyframes xsway{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+ .xkb .bod.fk-breath{animation:xbr 3.2s steps(8) infinite}
+ @keyframes xbr{50%{transform:translateY(1px) scale(1.02,.98)}}
+ .xkb .fxs{position:absolute;pointer-events:none;z-index:4;image-rendering:pixelated;animation:xfx 1s steps(10) forwards;background-repeat:no-repeat}
  .xkb .sh{height:6px;width:56%;margin:-4px auto 0;border-radius:50%;background:var(--text-primary,#000);opacity:.08}
  .xkb .nm{font-weight:500;font-size:12px;margin-top:3px;white-space:nowrap}
  .xkb .job{font-size:11px;color:var(--text-secondary,#777)}
@@ -113,12 +127,15 @@ function mount(el,cfg){
   P.forEach((q,j)=>{if(j!==i&&q.bub.classList.contains('on')&&!q.bub.classList.contains('think'))q.bub.classList.remove('on')});
   if(o.voice!==false)speak(p.a.who,text);
   if(o.talk!==false&&!p.sleep)p.sp.play('说话',{prio:2});
+  p.sp.tu=performance.now()+chars.length*(RM?1:45)+200;
   p.ti=setInterval(()=>{bt.textContent=chars.slice(0,++k).join('');if(k%2)SFX.blip(p.a.who);if(k>=chars.length)clearInterval(p.ti)},RM?1:45);
   p.bt=setTimeout(()=>{if(p.a.status==='running'&&!p.done)bubble(i,'',{think:true});else b.classList.remove('on')},Math.max(1800,chars.length*45+1600))}
  /* 粒子和水波 */
+ const FXN={'!':0,'?':1,'…':2,'z':3,'Z':3,'♥':4,'♡':4,'✦':5,'★':5,'♪':6,'#':7,'!!':7,'💧':8,'❀':9,'@':10,'☾':11,'♨':4,'♛':5};let FXI=null;
+ if(window.XK_FX){const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{FXI=im};im.src=window.XK_FX}
  function fx(i,glyphs,cnt,x,y){if(RM)cnt=Math.min(cnt,2);const p=P[i];const r=p.w.getBoundingClientRect(),sr=stage.getBoundingClientRect();
   const cx=x!=null?x-sr.left:r.left-sr.left+r.width/2,cy=y!=null?y-sr.top:r.top-sr.top+r.height*.35;
-  for(let j=0;j<cnt;j++){const s=document.createElement('span');s.className='fx';s.textContent=pick(glyphs);s.style.color=DATA[p.a.who].c;
+  for(let j=0;j<cnt;j++){const g=pick(glyphs);let s;if(FXI&&FXN[g]!=null){s=document.createElement('span');s.className='fxs';const cs=FXI.height,sz=Math.round(cs*px*.55);s.style.width=s.style.height=sz+'px';s.style.backgroundImage='url('+FXI.src+')';s.style.backgroundSize=(FXI.width/cs*sz)+'px '+sz+'px';s.style.backgroundPosition=(-FXN[g]*sz)+'px 0'}else{s=document.createElement('span');s.className='fx';s.textContent=g;s.style.color=DATA[p.a.who].c}
    s.style.left=(cx+(Math.random()*30-15))+'px';s.style.top=(cy+(Math.random()*10-5))+'px';s.style.setProperty('--dx',(Math.random()*40-20)+'px');s.style.animationDelay=(j*60)+'ms';
    stage.appendChild(s);setTimeout(()=>s.remove(),1200+j*60)}}
  function ripple(i,x,y){const p=P[i],sr=stage.getBoundingClientRect();const s=document.createElement('span');s.className='rip';s.style.color=DATA[p.a.who].c;s.style.left=(x-sr.left)+'px';s.style.top=(y-sr.top)+'px';stage.appendChild(s);setTimeout(()=>s.remove(),450)}
@@ -128,6 +145,8 @@ function mount(el,cfg){
  cast.forEach((a,i)=>{const d=DATA[a.who];const w=document.createElement('div');w.className='who';
   w.innerHTML=`<div class="bod"><div class="bub"></div><canvas></canvas></div><div class="sh"></div><div class="nm" style="color:${d.c}">${esc(d.n)}${a.job?'·'+esc(a.job):''}</div>`+(i===0?`<div class="job">当家</div>`:`<div class="bar"><i style="background:${d.c}"></i></div><div class="st" data-st>待命</div>`);
   stage.appendChild(w);const sp=new Sprite(a.who,w.querySelector('canvas'),px);sp.play('待机',{loop:true,force:true});
+  const FK={'被点一下':'fk-shake','出错被退回':'fk-shake','交回庆祝':'fk-hop','收到任务':'fk-hop','打瞌睡':'fk-breath','思考':'fk-sway','待机2':'fk-sway'};
+  sp.onFake=n=>{const b=w.querySelector('.bod');Object.values(FK).forEach(c=>b.classList.remove(c));if(n){const c=FK[n]||(GM[a.who]&&Object.values(GM[a.who]).includes(n)?'fk-hop':'fk-sway');void b.offsetWidth;b.classList.add(c)}};
   const p={a,w,sp,bod:w.querySelector('.bod'),bub:w.querySelector('.bub'),taps:0,tt:0,sleep:false,done:false};p.bub.style.borderColor=d.c;P.push(p);bindTouch(i)});
  function setSt(i,t,pc,run){const p=P[i];const st=p.w.querySelector('[data-st]');if(st){st.textContent=t;st.style.color=run?'':DATA[p.a.who].c}const bar=p.w.querySelector('.bar');if(bar){bar.classList.toggle('run',!!run);if(pc!=null)bar.firstChild.style.width=pc+'%'}}
  /* 触摸：点一下 / 连点 / 长按 */
@@ -150,7 +169,7 @@ function mount(el,cfg){
  const L=i=>DATA[P[i].a.who].lines;
  const gk=(i,n)=>{const g=GM[P[i].a.who]||{};return Object.keys(g).find(k=>g[k]===n)};
  function doAct(i,n,o){o=o||{};const p=P[i];if(!p.sp.has(n)&&!o.fb)return false;if(n!=='被点一下')wake(i);const g=gk(i,n);vib(HAP[n]||HAP[g]||[15,40,15]);if(g){SFX.pop();fx(i,['♥','♡','✦'],5,o.x,o.y)}else if(n==='交回庆祝'){SFX.done();fx(i,['★','✦','♪'],5)}else if(n==='出错被退回'){SFX.mad();fx(i,['!','#'],3)}else SFX.tap(p.a.who);p.sp.play(n,{prio:o.prio||5,force:true});squash(i,n==='出错被退回'?'shake':'sq');const ln=(L(i).inter||{})[n]||pick((L(i).acts||{})[n]);if(ln)bubble(i,ln,{talk:false});return true}
- function onTap(i,x,y){const p=P[i];const now=performance.now();if(now<(p.cool||0))return;squash(i);
+ function onTap(i,x,y){const p=P[i];const now=performance.now();if(now<(p.cool||0)){p.burst=(p.burst||3)+1;squash(i,'shake');vib(HAP['被点一下']);if(p.burst%3===0)bubble(i,'……已经被戳了 '+p.burst+' 下了，我都记着 (╬￣皿￣)',{talk:false});p.cool=now+900;return}p.burst=0;squash(i);
   if(wake(i)){vib(HAP['被点一下']);return}
   p.taps=(now-p.tt<380)?p.taps+1:1;p.tt=now;
   if(p.taps>=3){p.taps=0;p.cool=now+1500;vib(HAP['出错被退回']);SFX.mad();squash(i,'shake');p.sp.play(p.sp.has('出错被退回')?'出错被退回':'思考',{force:true});bubble(i,pick(L(i).mad),{talk:false});fx(i,['!','#','!!'],4);return}
@@ -178,13 +197,17 @@ function mount(el,cfg){
   if(cands.length){const i=pick(cands),p=P[i];
    if(quiet>25000&&L(i).sleep.length&&p.sp.has('打瞌睡')&&Math.random()<.5){p.sleep=true;p.sp.setBase('打瞌睡');bubble(i,pick(L(i).acts['打瞌睡']||L(i).sleep),{voice:false,talk:false});fx(i,['z','Z'],2);SFX.snore()}
    else if(Math.random()<.55){p.sp.play('待机2',{prio:1});if(Math.random()<.6)bubble(i,pick(Math.random()<.5?L(i).idle:(L(i).acts['待机2']||L(i).idle)),{voice:false,talk:false})}}
+  if(!rested&&performance.now()-mountAt>45*60e3){rested=true;P[0].sp.play('交回庆祝',{prio:3});bubble(0,'早上好，盯屏幕好久了，起来走走、喝口水 (￣ー￣)');const io=P.findIndex(q=>q.a.who==='op');if(io>0)setTimeout(()=>bubble(io,'坐姿！还有，眼睛要休息 (｀ヘ´)',{voice:false}),3500)}
   P.forEach((p,i)=>{if(p.sleep&&Math.random()<.5)fx(i,['z','Z'],1)});idleLoop()},5000+Math.random()*5000)}
  function tick(){if(!el.isConnected)return;P.forEach(p=>p.sp.draw());requestAnimationFrame(tick)}requestAnimationFrame(tick);
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  function cnt(to,ms){const t0=performance.now();const f=n=>{const q=Math.min((n-t0)/ms,1);$('xt').textContent=(to*q/1e4).toFixed(1);if(q<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+ const greet=()=>{const h=new Date().getHours();return h<5?'这么晚了还不睡？早上好你给我躺好 (￣^￣)':h<10?'早上好～今天也在我眼皮底下乖乖的哦 (￣▽￣)':h<12?'上午好，早上好今天打算干点什么？( ˘ω˘ )':h<14?'饭点了，早上好先去吃饭 (｀・ω・´)':h<18?'下午好，困了就喝口水 (´・ω・)っ旦':h<23?'晚上好，今天辛苦啦 (*´ω｀*)':'都几点了，早上好早点睡 (－_－)'};
+ const mountAt=performance.now();let rested=false;
  let runId=0;
  async function run(){const id=++runId;au();if(window.speechSynthesis)speechSynthesis.cancel();$('xc').innerHTML='';$('xt').textContent='0.0';
   P.forEach((p,i)=>{p.done=false;p.sleep=false;p.working=false;if(p.a._st)p.a.status=p.a._st;else p.a._st=p.a.status;p.sp.setBase('待机');bubble(i,'');if(i)setSt(i,'待命',0)});
+  if(cfg.greet!==false&&!P.greeted){P.greeted=true;bubble(0,greet(),{voice:false});await wait(2200);if(id!==runId)return}
   const K=P[0].sp;K.play('收到任务',{force:true,then:'说话'});SFX.go();vib(30);
   bubble(0,cfg.dispatch_say||('出发！'+agents.map(a=>DATA[a.who].n+(a.task?'去'+a.task:'')).join('，')+'。'));
   $('xp').textContent='分身干活中';await wait(1100);if(id!==runId)return;
@@ -195,7 +218,7 @@ function mount(el,cfg){
   for(let i=1;i<P.length;i++){const p=P[i];if(p.a.status!=='retry')continue;p.sp.play('出错被退回',{force:true});squash(i,'shake');SFX.mad();vib([30,30,30]);fx(i,['!','?'],3);setSt(i,'被退回，重做中',30,true);bubble(i,p.a.retry_say||pick(L(i).acts['出错被退回']),{voice:false,talk:false});p.a.status='running';await wait(900)}
   await wait(DUR*.6);
   const allDone=agents.every(a=>a.status!=='running');
-  for(let i=1;i<P.length;i++){if(id!==runId)return;const p=P[i];if(p.a.status==='running')continue;p.done=true;p.working=false;p.sp.setBase('待机');p.sp.play('交回庆祝',{force:true});squash(i);setSt(i,'已交回',100);SFX.done();vib([40,40,40]);fx(i,['★','✦','♪'],5);bubble(i,p.a.bye||L(i).bye,{voice:false});await wait(900)}
+  for(let i=1;i<P.length;i++){if(id!==runId)return;const p=P[i];if(p.a.status==='running')continue;p.done=true;p.working=false;p.sp.setBase('待机');{const MD={'开心':['交回庆祝',['♥','★']],'委屈':['出错被退回',['💧']],'生气':['出错被退回',['#','!']],'思考':['思考',['?']],'惊讶':['被点一下',['!']]};const md=MD[p.a.mood]||['交回庆祝',['★','✦','♪']];p.sp.play(md[0],{force:true});fx(i,md[1],5)}squash(i);setSt(i,'已交回',100);SFX.done();vib([40,40,40]);bubble(i,p.a.bye||L(i).bye,{voice:false});await wait(900)}
   if(id!==runId)return;if(!allDone){cnt(agents.reduce((x,y)=>x+(y.tokens||0),0),900);$('xp').textContent='还有分身在干活';return}
   K.play('交回庆祝',{force:true});squash(0);SFX.fin();vib([60,40,60,40,160]);fx(0,['★','✦','♥'],7);cnt(agents.reduce((x,y)=>x+(y.tokens||0),0),900);$('xp').textContent='分身已全部交回';
   await wait(1000);if(id!==runId)return;bubble(0,cfg.finish_say||'全部交回！点她们看报告，点我看总账。');lastTouch=performance.now()}
