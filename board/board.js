@@ -49,7 +49,7 @@ class Sprite{
  frame(now){const c=this.cur;if(!c)return 0;let p=(now-c.t0)/DUR;
   if(p>=1){if(c.loop){c.t0+=DUR*Math.floor(p);p=(now-c.t0)/DUR}else{const cb=c.cb;this.play(c.then||this.base,{loop:true,force:true});if(cb)cb();return this.frame(now)}}
   return c.seq[Math.min(c.seq.length-1,Math.floor(p*c.seq.length))]}
- draw(force){if(!this.im)return;const f=this.frame(performance.now());if(f===this.shown&&!force)return;this.shown=f;const x=this.ctx;x.imageSmoothingEnabled=false;x.clearRect(0,0,this.box,FH);x.drawImage(this.im,f*this.d.fw,0,this.d.fw,FH,Math.floor((this.box-this.d.fw)/2),0,this.d.fw,FH)}}
+ draw(force){if(!this.im)return;const f=this.frame(performance.now());this.cv.dataset.f=f;this.cv.dataset.n=this.cur&&this.cur.n;if(f===this.shown&&!force)return;this.shown=f;const x=this.ctx;x.imageSmoothingEnabled=false;x.clearRect(0,0,this.box,FH);x.drawImage(this.im,f*this.d.fw,0,this.d.fw,FH,Math.floor((this.box-this.d.fw)/2),0,this.d.fw,FH)}}
 /* ---------- 看板 ---------- */
 function mount(el,cfg){
  const agents=cfg.agents||[];const BOX=Math.max(...Object.values(DATA).map(x=>x.fw));
@@ -205,5 +205,5 @@ function mount(el,cfg){
  $('xbR').onclick=run;run();idleLoop();
  return{run,update(c){Object.assign(cfg,c);if(c.agents){c.agents.forEach((a,j)=>{const p=P[j+1];if(!p)return;Object.assign(p.a,a);if(a.status==='done'&&!p.done){p.done=true;p.sp.setBase('待机');p.sp.play('交回庆祝',{force:true});setSt(j+1,'已交回',100);SFX.done();fx(j+1,['★','✦'],4);bubble(j+1,a.bye||L(j+1).bye)}})}}};
 }
-window.XKBoard={mount,DATA};
+window.XKBoard={mount,DATA,Sprite};
 })();
