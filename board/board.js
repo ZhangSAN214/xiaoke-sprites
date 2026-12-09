@@ -20,7 +20,7 @@ const PRIO={'待机':0,'待机2':1,'打瞌睡':1,'说话':2,'思考':2,'干活':
 const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pick=a=>a&&a.length?a[Math.floor(Math.random()*a.length)]:'';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const imgs={};const LOADLOG=[];function viaImg(k,r){let n=0;const go=()=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{LOADLOG.push(k+':图ok');r(im)};im.onerror=()=>{n++;if(n<6){setTimeout(go,600*n)}else{LOADLOG.push(k+':图失败');r(null)}};im.src=BASE+k+(window.XK_SUFFIX||'')+'.png?v='+(window.XK_VER||'1796780435')+(n?'&r='+n+'_'+Date.now():'')};go()}
+const imgs={};const LOADLOG=[];function viaImg(k,r){let n=0;const go=()=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{LOADLOG.push(k+':图ok');r(im)};im.onerror=()=>{n++;if(n<6){setTimeout(go,600*n)}else{LOADLOG.push(k+':图失败');r(null)}};im.src=BASE+k+(window.XK_SUFFIX||'')+'.png?v='+(window.XK_VER||'1796781805')+(n?'&r='+n+'_'+Date.now():'')};go()}
 function load(k){return imgs[k]||(imgs[k]=new Promise(r=>{const X=window.XKS=window.XKS||{};const fromData=()=>{const im=new Image();im.onload=()=>{LOADLOG.push(k+':ok');r(im)};im.onerror=()=>{LOADLOG.push(k+':数据坏');viaImg(k,r)};im.src=X[k]};
  if(X[k])return fromData();if(!window.XK_JS)return viaImg(k,r);
  let n=0;const go=()=>{const sc=document.createElement('script');sc.src=window.XK_JS+k+(window.XK_SUFFIX||'')+'.js'+(n?'?r='+n+'_'+Date.now():'');sc.onload=()=>{if(X[k])fromData();else{n++;n<5?setTimeout(go,500*n):viaImg(k,r)}};sc.onerror=()=>{n++;LOADLOG.push(k+':脚本重试'+n);n<5?setTimeout(go,500*n):viaImg(k,r)};document.head.appendChild(sc)};go()}))}
@@ -49,7 +49,7 @@ class Sprite{
  play(n,o){o=o||{};const n0=n;n=this.res(n);const pr=o.prio!=null?o.prio:(PRIO[n]||2);
   if(!o.force&&this.busy&&this.cur.prio>pr)return false;
   if(this.onFake)this.onFake(this.has(n0)||n0==='待机'?null:n0);
-  this.cur={n,seq:this.seq(n),t0:performance.now(),loop:!!o.loop,prio:pr,then:o.then,cb:o.cb};this.shown=-1;if(!o.loop)runCam(this,n0);return true}
+  this.cur={n,seq:this.seq(n),t0:performance.now(),loop:!!o.loop,prio:pr,then:o.then,cb:o.cb};this.shown=-1;return true}
  frame(now){const c=this.cur;if(!c)return 0;let p=(now-c.t0)/DUR;
   if(p>=1){if(c.loop){c.t0+=DUR*Math.floor(p);p=(now-c.t0)/DUR}else{const cb=c.cb;this.play(c.then||this.base,{loop:true,force:true});if(cb)cb();return this.frame(now)}}
   return c.seq[Math.min(c.seq.length-1,Math.floor(p*c.seq.length))]}
