@@ -20,7 +20,7 @@ const PRIO={'待机':0,'待机2':1,'打瞌睡':1,'说话':2,'思考':2,'干活':
 const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pick=a=>a&&a.length?a[Math.floor(Math.random()*a.length)]:'';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const imgs={};const LOADLOG=[];function viaImg(k,r){let n=0;const go=()=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{LOADLOG.push(k+':图ok');r(im)};im.onerror=()=>{n++;if(n<6){setTimeout(go,600*n)}else{LOADLOG.push(k+':图失败');r(null)}};im.src=BASE+k+(window.XK_SUFFIX||'')+'.png?v='+(window.XK_VER||'1796779841')+(n?'&r='+n+'_'+Date.now():'')};go()}
+const imgs={};const LOADLOG=[];function viaImg(k,r){let n=0;const go=()=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{LOADLOG.push(k+':图ok');r(im)};im.onerror=()=>{n++;if(n<6){setTimeout(go,600*n)}else{LOADLOG.push(k+':图失败');r(null)}};im.src=BASE+k+(window.XK_SUFFIX||'')+'.png?v='+(window.XK_VER||'1796780435')+(n?'&r='+n+'_'+Date.now():'')};go()}
 function load(k){return imgs[k]||(imgs[k]=new Promise(r=>{const X=window.XKS=window.XKS||{};const fromData=()=>{const im=new Image();im.onload=()=>{LOADLOG.push(k+':ok');r(im)};im.onerror=()=>{LOADLOG.push(k+':数据坏');viaImg(k,r)};im.src=X[k]};
  if(X[k])return fromData();if(!window.XK_JS)return viaImg(k,r);
  let n=0;const go=()=>{const sc=document.createElement('script');sc.src=window.XK_JS+k+(window.XK_SUFFIX||'')+'.js'+(n?'?r='+n+'_'+Date.now():'');sc.onload=()=>{if(X[k])fromData();else{n++;n<5?setTimeout(go,500*n):viaImg(k,r)}};sc.onerror=()=>{n++;LOADLOG.push(k+':脚本重试'+n);n<5?setTimeout(go,500*n):viaImg(k,r)};document.head.appendChild(sc)};go()}))}
@@ -49,7 +49,7 @@ class Sprite{
  play(n,o){o=o||{};const n0=n;n=this.res(n);const pr=o.prio!=null?o.prio:(PRIO[n]||2);
   if(!o.force&&this.busy&&this.cur.prio>pr)return false;
   if(this.onFake)this.onFake(this.has(n0)||n0==='待机'?null:n0);
-  this.cur={n,seq:this.seq(n),t0:performance.now(),loop:!!o.loop,prio:pr,then:o.then,cb:o.cb};this.shown=-1;return true}
+  this.cur={n,seq:this.seq(n),t0:performance.now(),loop:!!o.loop,prio:pr,then:o.then,cb:o.cb};this.shown=-1;if(!o.loop)runCam(this,n0);return true}
  frame(now){const c=this.cur;if(!c)return 0;let p=(now-c.t0)/DUR;
   if(p>=1){if(c.loop){c.t0+=DUR*Math.floor(p);p=(now-c.t0)/DUR}else{const cb=c.cb;this.play(c.then||this.base,{loop:true,force:true});if(cb)cb();return this.frame(now)}}
   return c.seq[Math.min(c.seq.length-1,Math.floor(p*c.seq.length))]}
@@ -60,6 +60,26 @@ class Sprite{
   return f}
  draw(force){if(!this.im)return;const now=performance.now();const f=this.face(now,this.frame(now));this.cv.dataset.f=f;this.cv.dataset.n=this.cur&&this.cur.n;if(f===this.shown&&!force)return;this.shown=f;const x=this.ctx;x.imageSmoothingEnabled=false;x.clearRect(0,0,this.box,FH);const C=this.d.cols||1e9;x.drawImage(this.im,(f%C)*this.d.fw,Math.floor(f/C)*FH,this.d.fw,FH,Math.floor((this.box-this.d.fw)/2),0,this.d.fw,FH)}}
 /* ---------- 看板 ---------- */
+
+/* 运镜：大幅度动作推拉镜头、面向你的互动给特写、出错时镜头抖动 */
+const CAM={'交回庆祝':'jump','扑过来抱抱':'dolly','戳你就跑':'dolly','出错被退回':'shake','被点一下':'punch','打瞌睡':'drift',
+'摸摸你的头':'close','捏你脸':'close','敲你额头':'close','递咖啡':'close','递奶茶':'close','递热可可':'close','帮你系围巾':'close','分你一只耳机':'close','偷偷递小纸条':'close','伸手等你牵':'close','托腮看你':'close','托腮倾听':'close','拉墨镜瞥你':'close','抓双马尾卖萌':'close','举牌问早':'close','拽袖子撒娇':'close','整理衣领':'close','盖毯子':'close','端便当提醒吃饭':'close','叉腰念叨早点睡':'close','靠肩打哈欠':'close','被摸头':'close'};
+const CAMK={
+ jump:{o:'50% 100%',k:[{transform:'none'},{transform:'scale(1.12) translateY(-3%)',offset:.3},{transform:'scale(1.28) translateY(-9%) rotate(-2deg)',offset:.5},{transform:'scale(1.14) translateY(-2%) rotate(1deg)',offset:.72},{transform:'none'}],lines:1,cine:1},
+ dolly:{o:'50% 45%',k:[{transform:'none'},{transform:'scale(1.15)',offset:.12},{transform:'scale(1.6) translateY(4%)',offset:.32},{transform:'scale(1.62) translateY(4%)',offset:.62},{transform:'scale(1.05)',offset:.85},{transform:'none'}],lines:1,cine:1,flash:1},
+ shake:{o:'50% 60%',k:[{transform:'none',filter:'none'},{transform:'scale(1.12) translateX(-3%)',filter:'saturate(.45)',offset:.1},{transform:'scale(1.12) translateX(3%)',offset:.16},{transform:'scale(1.12) translateX(-2%)',offset:.22},{transform:'scale(1.12) translateX(2%)',offset:.28},{transform:'scale(1.12)',filter:'saturate(.45)',offset:.7},{transform:'none',filter:'none'}]},
+ punch:{o:'50% 40%',k:[{transform:'none'},{transform:'scale(1.12)',offset:.12},{transform:'scale(.98)',offset:.26},{transform:'none',offset:.4},{transform:'none'}]},
+ drift:{o:'50% 35%',k:[{transform:'none'},{transform:'scale(1.1) translateY(2%)',offset:.6},{transform:'none'}]},
+ close:{o:'50% 26%',k:[{transform:'none'},{transform:'scale(1.25)',offset:.1},{transform:'scale(1.75) translateY(6%)',offset:.26},{transform:'scale(1.8) translateY(6%)',offset:.76},{transform:'scale(1.1)',offset:.92},{transform:'none'}],cine:1}};
+function runCam(sp,n){const c=CAMK[CAM[n]];const cv=sp.cv;if(!c||!cv.animate)return;if(window.XK_CAM===false)return;
+ const who=cv.closest('.who'),stage=cv.closest('.stage'),bod=cv.closest('.bod');
+ if(sp._cam)sp._cam.cancel();cv.style.transformOrigin=c.o;
+ const dur=DUR;
+ sp._cam=cv.animate(c.k.map(f=>Object.assign({easing:'ease-in-out'},f)),{duration:dur});
+ if(who){who.style.zIndex=6;sp._cam.onfinish=sp._cam.oncancel=()=>{who.style.zIndex='';if(stage&&c.cine)stage.classList.remove('cine')}}
+ if(stage&&c.cine){stage.classList.add('cine');who&&who.classList.add('star');setTimeout(()=>who&&who.classList.remove('star'),dur)}
+ if(bod&&c.lines){const l=document.createElement('div');l.className='spd';bod.appendChild(l);setTimeout(()=>l.remove(),dur*.7)}
+ if(bod&&c.flash){const f=document.createElement('div');f.className='fls';bod.appendChild(f);setTimeout(()=>f.remove(),500)}}
 function mount(el,cfg){
  const agents=cfg.agents||[];const BOX=Math.max(...Object.values(DATA).map(x=>x.fw));
  const avail=Math.min(el.clientWidth||360,640)-12;const n=agents.length+1;const perRow=n<=3?n:Math.ceil(n/2);
@@ -71,6 +91,14 @@ function mount(el,cfg){
  .xkb .who{position:relative;text-align:center;border-radius:12px;padding:4px 2px 6px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:0.5px solid transparent;transition:border-color .2s}
  .xkb .who.sel{border-color:var(--border-strong,#ccc)}
  .xkb .bod{position:relative;transform-origin:50% 100%}
+ .xkb .stage.cine .who{transition:opacity .25s}
+ .xkb .stage.cine .who:not(.star){opacity:.35}
+ .xkb .stage.cine::before,.xkb .stage.cine::after{content:'';position:absolute;left:0;right:0;height:22px;background:#111;z-index:7;animation:xbar .25s ease-out both;pointer-events:none}
+ .xkb .stage.cine::before{top:0}.xkb .stage.cine::after{bottom:0}
+ @keyframes xbar{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+ .xkb .spd{position:absolute;inset:-30% -40%;pointer-events:none;z-index:2;background:repeating-conic-gradient(from 0deg at 50% 45%,rgba(255,255,255,0) 0deg 7deg,rgba(255,200,120,.55) 7deg 8deg);-webkit-mask:radial-gradient(circle at 50% 45%,transparent 32%,#000 60%);mask:radial-gradient(circle at 50% 45%,transparent 32%,#000 60%);animation:xspd .5s steps(3) infinite,xfade 1s ease-out both}
+ @keyframes xspd{to{transform:rotate(8deg)}}@keyframes xfade{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+ .xkb .fls{position:absolute;inset:0;background:#fff;z-index:3;pointer-events:none;animation:xfade .45s ease-out both;mix-blend-mode:screen}
  .xkb .bod.sq{animation:xsq .32s steps(4)}
  @keyframes xsq{0%{transform:scale(1,1)}30%{transform:scale(1.06,.92)}65%{transform:scale(.97,1.05)}100%{transform:scale(1,1)}}
  .xkb .bod.shake{animation:xsh .3s steps(6)}
