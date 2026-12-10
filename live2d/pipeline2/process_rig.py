@@ -134,6 +134,12 @@ def keep(a, mask):
 parts = {}
 def emit(pid, a, pivot=None, opacity=None):
     if a is None: return
+    if 'MOLE_CUT' in globals():
+        if pid.startswith('eye_'):
+            a = a.copy(); a[..., 3] *= ~(MOLE_WIDE if pid.endswith('_closed') else MOLE_CUT)
+        elif pid.startswith('hair_') or pid == 'ahoge':
+            notorange = ~((a[..., 0] > 170) & (a[..., 2] < 150) & ((a[..., 0] - a[..., 2]) > 70))
+            a = a.copy(); a[..., 3] *= ~(MOLE_WIDE & notorange & (lum(a) < 120))
     m = a[..., 3] > 8
     if not m.any(): report.append(f'{pid}: EMPTY'); return
     ys, xs = np.where(m); pad = 8
@@ -193,6 +199,16 @@ nose = [c for c in lower if c is not mouth and abs(c['cx'] - MID) < 30]
 mole = [c for c in lower if c is not mouth and abs(c['cx'] - MID) >= 30]
 report.append(f"landmarks eyeR=({eyeR['cx']:.0f},{eyeR['cy']:.0f}) eyeL=({eyeL['cx']:.0f},{eyeL['cy']:.0f}) brows={len(brows)} mouth={'y' if mouth else 'n'} nose={len(nose)} mole={len(mole)}")
 
+# master mole (belongs to the face base only; strip it from every eye layer)
+MOLE = np.zeros((H, W), bool)
+for c in mole:
+    win = nd.binary_dilation(c['mask'], iterations=22)
+    dk = win & (lum(M) < 110) & (M[..., 3] > 200)
+    if dk.any():
+        l4, n4 = nd.label(dk); z4 = nd.sum(dk, l4, range(1, n4 + 1)); MOLE |= l4 == (np.argmax(z4) + 1)
+    MOLE |= c['mask']
+MOLE_CUT = nd.binary_dilation(MOLE, iterations=4)
+MOLE_WIDE = nd.binary_dilation(MOLE, iterations=14)
 # master mouth line (visible in the master; used for the neutral closed mouth and removed from the face base)
 mmask = None
 if mouth is not None:
@@ -220,7 +236,10 @@ def split_eye(png, box):
     crease = on & (yy <= cy - ry * 0.95) & (L > 62) & (L < 210) & (r >= b - 8) & ~dark
     lash = on & ~crease & ((dark & (d > 1.0)) | ((yy < cy - ry * 0.72) & (L < 150) & (sat < 120)) |
                            ((d > 1.05) & (L < 175)) | ((yy > cy + ry * 0.88) & (L < 170)))
-    interior = on & ~crease & ~lash
+    skinlike = (r - b > 14) & (L > 185) & (d > 1.0)
+    hairish = (r > 170) & (b < 150) & ((r - b) > 70) & (d > 1.05)
+    lash &= ~hairish; crease &= ~hairish
+    interior = on & ~crease & ~lash & ~skinlike & ~hairish
     # sclera synthesized from interior column spans, lid shadow on top 40%
     sc = empty()
     for x in range(x0, x1 + 1):
@@ -232,6 +251,11 @@ def split_eye(png, box):
             t = (y - t0) / span; sh = max(0, 1 - t / 0.40)
             sc[y, x] = [252 - sh * 30, 248 - sh * 34, 247 - sh * 26, 205 if y == t0 else 215 if y == t1 else 255]
     sc[..., 3] *= nd.binary_closing(sc[..., 3] > 0, iterations=2) | (sc[..., 3] > 0)
+    # keep the sclera inside the drawn eye opening (no white fringe past the liner); use the drawn colour where visible
+    inside = nd.binary_fill_holes(nd.binary_closing(interior, iterations=2))
+    sc[..., 3] *= nd.gaussian_filter(inside.astype(np.float32), 0.5)
+    vis = interior & (d > 1.08)
+    sc[vis, :3] = png[vis, :3]
     inIris = interior & (d <= 1.04 * 1.05)
     fade = np.where(d < 0.92, 1, np.clip((1.04 - d) / 0.12, 0, 1))
     hl_main = inIris & (d < 0.86) & (L > 224) & (sat < 55) & (yy < cy + ry * 0.45)
@@ -255,8 +279,23 @@ def split_eye(png, box):
     return out, (cx, cy)
 
 eye_c = {}
+hairM = (M[..., 0] > 170) & (M[..., 2] < 150) & ((M[..., 0] - M[..., 2]) > 70)
+def eye_source(c):
+    em = nd.binary_dilation(c['mask'], iterations=2)
+    em = nd.binary_fill_holes(nd.binary_closing(em, iterations=3))
+    # iris ellipse from the sheet so orange iris pixels are not mistaken for hair
+    r, g, b, a = [feat[..., i] for i in range(4)]
+    ip = c['mask'] & (a > 120) & (r - b > 60) & (lum(feat) > 70)
+    iy, ix = np.where(ip); icx, icy = ix.mean(), iy.mean()
+    irx = (np.percentile(ix, 98) - np.percentile(ix, 2)) * 0.55; iry = (np.percentile(iy, 98) - np.percentile(iy, 2)) * 0.6
+    inIr = np.hypot((xx - icx) / max(irx, 1), (yy - icy) / max(iry, 1)) < 1.0
+    src = M.copy()
+    strand = em & hairM & ~inIr & (feat[..., 3] > 40)
+    src[strand] = feat[strand]
+    src[..., 3] = M[..., 3] * nd.gaussian_filter(em.astype(np.float32), 0.6)
+    return src
 for side, c in (('R', eyeR), ('L', eyeL)):
-    ps, ctr = split_eye(feat, c['box']); eye_c[side] = ctr
+    ps, ctr = split_eye(eye_source(c), c['box']); eye_c[side] = ctr
     pv = (ctr[0] / W, ctr[1] / H)
     for k in ('sclera', 'iris', 'highlight_sub', 'highlight_main', 'lashes_lower', 'lashes_upper', 'crease'):
         emit(f'eye_{side}_{k}', ps[k], pv)
@@ -299,7 +338,15 @@ for c in brows:
     emit(f'brow_{side}', keep(feat, nd.binary_dilation(c['mask'], iterations=1)), (c['cx'] / W, c['cy'] / H))
 nose_m = np.zeros((H, W), bool)
 for c in nose: nose_m |= c['mask']
-emit('nose', keep(feat, nose_m))
+nmask = None
+if nose_m.any():
+    nb = nd.binary_dilation(nose_m, iterations=8)
+    ring = nd.binary_dilation(nb, iterations=3) & ~nb
+    skin = np.median(M[ring, :3], 0); dd = np.sqrt(((M[..., :3] - skin) ** 2).sum(-1))
+    al = np.clip((dd - 14) / 26, 0, 1) * nb * (M[..., 3] / 255)
+    nmask = al > 0.25
+    nm = M.copy(); nm[..., 3] = al * 255
+    emit('nose', nm)
 
 # ---------- face base (+ mole baked in, like the reference) ----------
 face = face_s.copy()
@@ -315,6 +362,7 @@ if k:
     fr = nd.binary_dilation(fr, iterations=3) & (M[..., 3] > 200) & (yy > eye_y + 8)  # include the jaw lineart
     feat_spots = nd.binary_dilation(feat[..., 3] > 30, iterations=4)
     if mmask is not None: feat_spots |= nd.binary_dilation(mmask, iterations=5)
+    if nmask is not None: feat_spots |= nd.binary_dilation(nmask, iterations=4)
     sel = fr & ~feat_spots
     # colour from master where clean, from the (colour-matched) sheet under features
     d = M[sel, :3].mean(0) - face_s[sel & (face_s[..., 3] > 200), :3].mean(0) if (sel & (face_s[..., 3] > 200)).any() else 0
@@ -333,9 +381,6 @@ if k:
             lab2, n2 = nd.label(dark); szs = nd.sum(dark, lab2, range(1, n2 + 1)); mm = lab2 == (np.argmax(szs) + 1)
             mm = nd.binary_dilation(mm, iterations=2); face[mm] = M[mm]
     report.append('face_base: lower-face silhouette locked to master')
-for c in mole:
-    a = feat[..., 3:4] / 255 * c['mask'][..., None]
-    face[..., :3] = face[..., :3] * (1 - a) + feat[..., :3] * a
 chin = yy[face[..., 3] > 128].max()
 headPivot = (0.5, (chin - 10) / H)
 emit('face_base', face, headPivot)
@@ -354,7 +399,7 @@ emit('neck_shadow', ns, (0.5, ncy / H))
 # the master is the ground truth for the front view: a front hair layer may not cover what the master shows as face
 mr_, mg_, mb_ = M[..., 0], M[..., 1], M[..., 2]
 hairc = (mr_ > 170) & (mb_ < 150) & ((mr_ - mb_) > 70)
-nonhair = (M[..., 3] > 200) & ~hairc & (lum(M) > 120) & (yy > 380) & (yy < 720) & (xx > 240) & (xx < 630)
+nonhair = (M[..., 3] > 200) & ~hairc & (mr_ > 215) & (mg_ > 170) & (mb_ > 150) & ((mr_ - mb_) > 12) & ((mr_ - mb_) < 70) & (yy > eye_y + 22) & (yy < 720) & (xx > 240) & (xx < 630)
 nonhair = nd.binary_opening(nonhair, iterations=1)
 cutm = 1 - nd.gaussian_filter(nonhair.astype(np.float32), 0.8)
 bangs = bangs.copy(); bangs[..., 3] *= cutm
