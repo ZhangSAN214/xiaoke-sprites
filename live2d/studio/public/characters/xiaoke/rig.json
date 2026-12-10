@@ -170,10 +170,10 @@
    "meshRows": 4,
    "src": "./characters/xiaoke/parts/eye_R_sclera.png",
    "bounds": {
-    "x": 330,
-    "y": 309,
-    "w": 86,
-    "h": 51
+    "x": 334,
+    "y": 317,
+    "w": 75,
+    "h": 41
    },
    "visible": true,
    "opacity": 1
@@ -193,9 +193,9 @@
    "src": "./characters/xiaoke/parts/eye_R_iris.png",
    "bounds": {
     "x": 353,
-    "y": 306,
-    "w": 57,
-    "h": 56
+    "y": 302,
+    "w": 56,
+    "h": 57
    },
    "visible": true,
    "opacity": 1
@@ -214,10 +214,10 @@
    "meshRows": 4,
    "src": "./characters/xiaoke/parts/eye_R_highlight_main.png",
    "bounds": {
-    "x": 370,
-    "y": 311,
-    "w": 24,
-    "h": 46
+    "x": 356,
+    "y": 307,
+    "w": 38,
+    "h": 48
    },
    "visible": true,
    "opacity": 1
@@ -236,10 +236,10 @@
    "meshRows": 2,
    "src": "./characters/xiaoke/parts/eye_R_lashes_lower.png",
    "bounds": {
-    "x": 328,
-    "y": 326,
-    "w": 91,
-    "h": 39
+    "x": 330,
+    "y": 322,
+    "w": 83,
+    "h": 40
    },
    "visible": true,
    "opacity": 1
@@ -258,10 +258,10 @@
    "meshRows": 4,
    "src": "./characters/xiaoke/parts/eye_R_lashes_upper.png",
    "bounds": {
-    "x": 306,
-    "y": 294,
-    "w": 113,
-    "h": 48
+    "x": 318,
+    "y": 300,
+    "w": 100,
+    "h": 40
    },
    "visible": true,
    "opacity": 1
@@ -302,10 +302,10 @@
    "meshRows": 4,
    "src": "./characters/xiaoke/parts/eye_L_sclera.png",
    "bounds": {
-    "x": 455,
-    "y": 310,
-    "w": 82,
-    "h": 49
+    "x": 469,
+    "y": 316,
+    "w": 74,
+    "h": 42
    },
    "visible": true,
    "opacity": 1
@@ -324,10 +324,10 @@
    "meshRows": 6,
    "src": "./characters/xiaoke/parts/eye_L_iris.png",
    "bounds": {
-    "x": 467,
-    "y": 306,
+    "x": 469,
+    "y": 302,
     "w": 57,
-    "h": 56
+    "h": 57
    },
    "visible": true,
    "opacity": 1
@@ -346,9 +346,9 @@
    "meshRows": 4,
    "src": "./characters/xiaoke/parts/eye_L_highlight_main.png",
    "bounds": {
-    "x": 484,
-    "y": 311,
-    "w": 24,
+    "x": 472,
+    "y": 307,
+    "w": 52,
     "h": 46
    },
    "visible": true,
@@ -368,10 +368,10 @@
    "meshRows": 2,
    "src": "./characters/xiaoke/parts/eye_L_lashes_lower.png",
    "bounds": {
-    "x": 457,
+    "x": 470,
     "y": 326,
-    "w": 87,
-    "h": 38
+    "w": 73,
+    "h": 34
    },
    "visible": true,
    "opacity": 1
@@ -390,10 +390,10 @@
    "meshRows": 4,
    "src": "./characters/xiaoke/parts/eye_L_lashes_upper.png",
    "bounds": {
-    "x": 456,
-    "y": 296,
-    "w": 109,
-    "h": 46
+    "x": 457,
+    "y": 299,
+    "w": 97,
+    "h": 41
    },
    "visible": true,
    "opacity": 1
@@ -591,7 +591,7 @@
     "x": 269,
     "y": 28,
     "w": 329,
-    "h": 331
+    "h": 343
    },
    "visible": true,
    "opacity": 1

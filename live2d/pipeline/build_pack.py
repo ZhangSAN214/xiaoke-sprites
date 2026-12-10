@@ -151,6 +151,76 @@ def split_lr(a,cx):
 def comps(a,thr=40):
     m=a[...,3]>thr;lab,n=nd.label(m);return lab,n
 
+
+# ---- master-lock helpers (AI fills hidden areas, master pixels win where visible) ----
+Mi=M
+mr,mg,mb=M[...,0],M[...,1],M[...,2];mlum=M[...,:3].mean(-1);mvis=M[...,3]>200
+SKIN=mvis&(mr>232)&(mg>198)&(mb>182)&((mr-mb)<60)
+WHITE=mvis&(mlum>228)&((mr-mb)<30)
+HAIR=mvis&(mr>170)&(mb<150)&((mr-mb)>70)
+DARKBR=mvis&(mlum<120)&(mr>=mb)
+def lock(a,mask,blend=2):
+    if a is None:return a
+    a=a.copy();m=(mask&(a[...,3]>100)).astype(np.float32)
+    if blend: m=nd.gaussian_filter(m,blend)*(mask|(a[...,3]>100))
+    a[...,:3]=a[...,:3]*(1-m[...,None])+M[...,:3]*m[...,None];return a
+def colormatch(a,ref_mask):
+    if a is None:return a
+    am=(a[...,3]>200)&ref_mask
+    if am.sum()<200:return a
+    d=M[...,:3][am].mean(0)-a[...,:3][am].mean(0);a=a.copy();a[...,:3]=np.clip(a[...,:3]+d,0,255);return a
+EYES={'R':dict(box=(320,548,505,650),ic=(438,597),ir=39,
+   poly=[(361,591),(380,587),(400,586),(440,586),(460,587),(474,590),(478,600),(477,615),(470,627),(457,631),(432,635),(407,635),(390,632),(377,625),(367,612)]),
+      'L':dict(box=(596,548,800,650),ic=(675,596),ir=39,
+   poly=[(636,589),(650,585),(700,584),(715,584),(730,586),(745,591),(750,600),(740,617),(725,625),(702,631),(672,634),(652,630),(641,624),(636,615),(635,597)])}
+from PIL import ImageDraw as _ID
+def poly_mask(pts,ss=4):
+    im=Image.new('L',(MW*ss,MH*ss),0);_ID.Draw(im).polygon([(x*ss,y*ss) for x,y in pts],fill=255)
+    return np.asarray(im.resize((MW,MH),Image.LANCZOS)).astype(np.float32)/255.0
+def nearest_fill(rgb,known):
+    idx=nd.distance_transform_edt(~known,return_distances=False,return_indices=True)
+    return rgb[idx[0],idx[1]]
+def eye_from_master(side):
+    E=EYES[side];cx,cy=E['ic'];r=E['ir']
+    pa=poly_mask(E['poly']);op=pa>0.5
+    circ=((xx-cx)**2+(yy-cy)**2)<=r*r
+    rb=mr.astype(int)-mb.astype(int)
+    # sclera: master pixels outside iris, synthesized (nearest sclera colour + lid shadow) under iris
+    known=op&~nd.binary_dilation(circ,iterations=2)&(mlum>150)
+    rgb=nearest_fill(M[...,:3],known);rgb=nd.gaussian_filter(rgb,(3,3,0))
+    rgb=np.where(known[...,None],M[...,:3],rgb)
+    ys=np.where(op.any(1))[0];top=np.array([np.where(op[:,x])[0].min() if op[:,x].any() else 0 for x in range(MW)])
+    sh=np.clip(1-(yy-top[None,:])/10,0,1)*0.25*(~known)
+    rgb=rgb*(1-sh[...,None])+np.array([170,130,150])*sh[...,None]
+    sc=np.zeros_like(M);sc[...,:3]=rgb;sc[...,3]=np.clip(pa*1.15,0,1)*255
+    # upper liner / lashes: dark master pixels above the opening, incl. wing
+    big=nd.binary_dilation(op,iterations=34);bot=np.array([np.where(op[:,x])[0].max() if op[:,x].any() else 0 for x in range(MW)])
+    xs=np.where(op.any(0))[0];xa,xb=xs.min(),xs.max()
+    midy=(top+bot)/2;ymid=np.where(op.any(0),midy,(top[xa]+bot[xa])/2 if True else 0)
+    above=(yy<ymid[None,:]-2)&~op
+    upper=big&above&(mlum<140)&~HAIR&~SKIN
+    # wing: extend further outward horizontally (outer corner = away from nose)
+    lab,n=nd.label(upper)
+    if n>1:
+        sz=nd.sum(upper,lab,range(1,n+1));keep=[k+1 for k,v in enumerate(sz) if v>40];upper=np.isin(lab,keep)
+    lower=nd.binary_dilation(op,iterations=9)&~op&(yy>ymid[None,:]+4)&(mlum<190)&((rb>25)|(mlum<120))&~SKIN&~HAIR
+    def lay(m):
+        a=np.zeros_like(M);a[...,:3]=M[...,:3];
+        al=nd.gaussian_filter(m.astype(np.float32),0.6);a[...,3]=np.clip(al*1.4,0,1)*255;return a
+    return sc,lay(upper),lay(lower),op,circ
+def fit_iris(a,side):
+    E=EYES[side];cx,cy=E['ic'];r=E['ir']
+    m=a[...,3]>120;m&=(xx>=CX) if side=='L' else (xx<CX)
+    lab,n=nd.label(m)
+    if n>1:
+        sz=nd.sum(m,lab,range(1,n+1));m=lab==(np.argmax(sz)+1)
+    ys,xs=np.where(m);bx0,bx1,by0,by1=xs.min(),xs.max(),ys.min(),ys.max()
+    acx,acy=(bx0+bx1)/2,(by0+by1)/2;s=(2*r+2)/max(1,(bx1-bx0))
+    src=a.copy();src[...,3]*=nd.binary_dilation(m,iterations=2)
+    im=Image.fromarray(np.clip(src,0,255).astype(np.uint8),'RGBA')
+    # inverse affine: out(x,y)->in((x-cx)/s+acx, (y-cy)/s+acy)
+    im=im.transform((MW,MH),Image.AFFINE,(1/s,0,acx-cx/s,0,1/s,acy-cy/s),Image.BICUBIC)
+    return np.asarray(im).astype(np.float32)
 # ---------------- assembly ----------------
 def from_master(x0,y0,x1,y1,thr=40):
     reg=M[y0:y1,x0:x1,:3];skin=np.median(M[y0-12:y0-4,x0:x1,:3].reshape(-1,3),0)
@@ -173,15 +243,25 @@ def eye_centers():
 (eLx,eLy),(eRx,eRy)=eye_centers();print('eyes',eLx,eLy,eRx,eRy)
 eye_y=(eLy+eRy)/2
 # back hair
-emit('back_hair',depetal(load('back_hair')),'hair',(16,14),pivot=mpt(CX,MH*0.10),fade=70)
+emit('back_hair',lock(depetal(load('back_hair')),HAIR),'hair',(16,14),pivot=mpt(CX,MH*0.10),fade=70)
 # body + neck
-body=load('body');emit('body_inner',body,'body',(16,36),pivot=mpt(CX,eye_y+MH*0.18),fade=70)
+body=load('body');body=lock(body,mvis&~HAIR&~SKIN|(SKIN&(yy>800)));emit('body_inner',body,'body',(16,36),pivot=mpt(CX,eye_y+MH*0.18),fade=70)
 # ears
 ears=load('ears')
+ears=lock(colormatch(ears,SKIN),SKIN)
 if ears is not None:
     eL,eR=split_lr(ears,CX);emit('ear_R',eR,'head',(4,4));emit('ear_L',eL,'head',(4,4))
 # face base + mole
 face=load('face')
+_eyeop=np.zeros((MH,MW),bool)
+for _sd in ('R','L'):
+    _eyeop|=nd.binary_dilation(eye_from_master(_sd)[3],iterations=6)
+face=colormatch(face,SKIN&~_eyeop)
+face=lock(face,SKIN&~_eyeop)
+_sk=SKIN&~_eyeop&nd.binary_dilation(_eyeop,iterations=25)
+_fill=nd.gaussian_filter(nearest_fill(M[...,:3],_sk),(4,4,0))
+_w=nd.gaussian_filter(_eyeop.astype(np.float32),2)[...,None]
+face=face.copy();face[...,:3]=face[...,:3]*(1-_w)+_fill*_w
 mole=None
 if bn is not None:
     lab,n=comps(bn,60);sizes=nd.sum(bn[...,3]>60,lab,range(1,n+1))
@@ -207,17 +287,15 @@ emit('nose',nose_m,'face',(2,2))
 # eyes
 def eye_parts(side,mask_side):
     cx,cy=(eLx,eLy) if side=='L' else (eRx,eRy);pv=mpt(cx,cy)
-    if ew is not None: emit(f'eye_{side}_sclera',cut(ew,mask_side),'face',(8,4),pivot=pv)
+    scM,lU,lL,op,circ=eye_from_master(side)
+    emit(f'eye_{side}_sclera',scM,'face',(8,4),pivot=pv)
     if iris is not None:
-        ir=cut(iris,mask_side);lum=ir[...,:3].mean(-1);hl=((lum>232)&(ir[...,3]>100)).astype(np.float32)
+        ir=fit_iris(iris,side);ir=lock(ir,op&circ,1);lum=ir[...,:3].mean(-1);hl=((lum>232)&(ir[...,3]>100)).astype(np.float32)
         hl=nd.binary_dilation(hl>0,iterations=1).astype(np.float32)
         emit(f'eye_{side}_iris',ir,'face',(6,6),pivot=pv)
         emit(f'eye_{side}_highlight_main',cut(ir,hl),'face',(4,4),pivot=pv)
-    if lash is not None:
-        la=cut(lash,mask_side)
-        up=(yy<cy+3).astype(np.float32);lo=1-up
-        emit(f'eye_{side}_lashes_lower',cut(la,lo),'face',(6,2),pivot=pv)
-        emit(f'eye_{side}_lashes_upper',cut(la,up),'face',(8,4),pivot=pv)
+    emit(f'eye_{side}_lashes_lower',lL,'face',(6,2),pivot=pv)
+    emit(f'eye_{side}_lashes_upper',lU,'face',(8,4),pivot=pv)
     if ecl is not None: emit(f'eye_{side}_closed',cut(ecl,mask_side),'face',(8,4),pivot=pv)
 mL=(xx>=CX).astype(np.float32);mR=1-mL
 # zIndex order matters: emit right then left per role group as in reference
@@ -243,11 +321,37 @@ sd=load('sides')
 if sd is not None:
     _fl=np.asarray(Image.open('/home/claude/l2d/flower_master.png'))[...,3]>0
     _pet=nd.binary_dilation(_fl,iterations=6)&(yy<330)
-    sd=depetal(sd.copy());sd[...,3]*=(1-_pet)
+    sd=depetal(sd.copy());sd[...,3]*=(1-_pet);sd=lock(sd,HAIR|(DARKBR&~SKIN))
+    _r2=(yy>=330)&(yy<=780)&(xx>=300)&(xx<=770)
+    _e2=np.zeros((MH,MW),bool)
+    for _sd in ('R','L'):
+        _ef=eye_from_master(_sd);_e2|=nd.binary_dilation((poly_mask(EYES[_sd]['poly'])>0.3)|(_ef[1][...,3]>20)|(_ef[2][...,3]>20),iterations=3)
+    _nh=_r2&mvis&~(HAIR|(DARKBR&~SKIN))&((SKIN|WHITE|(mlum>200))|_e2)
+    _nh=nd.binary_erosion(_nh,iterations=1)
+    sd=sd.copy();sd[...,3]*=1-nd.gaussian_filter(_nh.astype(np.float32),0.8)
+    _bga=load('bangs')
+    _fillr=(yy>=380)&(yy<=900)&(xx>=280)&(xx<=820)&mvis&HAIR&~_e2
+    _holes=_fillr&(sd[...,3]<128)
+    _holes&=nd.binary_dilation(sd[...,3]>128,iterations=6)   # only small gaps next to existing side hair
+    _ha=nd.gaussian_filter(_holes.astype(np.float32),0.6)*255
+    _nw=_ha>sd[...,3];sd[...,:3]=np.where(_nw[...,None],M[...,:3],sd[...,:3]);sd[...,3]=np.maximum(sd[...,3],_ha)
     sL,sR=split_lr(sd,CX)
     emit('hair_side_R',sR,'hair',(10,14),pivot=mpt(CX-MW*0.16,MH*0.18))
     emit('hair_side_L',sL,'hair',(10,14),pivot=mpt(CX+MW*0.16,MH*0.18))
-emit('hair_bangs',depetal(load('bangs')),'hair',(14,12),pivot=mpt(CX,MH*0.07))
+_bg=lock(depetal(load('bangs')),HAIR|(DARKBR&~SKIN))
+_eyes_any=np.zeros((MH,MW),bool)
+for _sd in ('R','L'):
+    _ef=eye_from_master(_sd);_eyes_any|=nd.binary_dilation((poly_mask(EYES[_sd]['poly'])>0.3)|(_ef[1][...,3]>20)|(_ef[2][...,3]>20),iterations=3)
+_reg=(yy>=330)&(yy<=660)&(xx>=300)&(xx<=770)
+_mh=_reg&(HAIR|(DARKBR&~SKIN&(mlum>40)))&~_eyes_any&mvis
+_mh=nd.binary_opening(_mh,iterations=1)
+_ma=nd.gaussian_filter(_mh.astype(np.float32),0.7)*255
+_bg=_bg.copy();_new=_ma>_bg[...,3]
+_bg[...,:3]=np.where(_new[...,None],M[...,:3],_bg[...,:3]);_bg[...,3]=np.maximum(_bg[...,3],_ma)
+_notHair=_reg&mvis&~(HAIR|(DARKBR&~SKIN))&((SKIN|WHITE|(mlum>200))|_eyes_any)
+_notHair=nd.binary_erosion(_notHair,iterations=1)
+_bg[...,3]*=1-nd.gaussian_filter(_notHair.astype(np.float32),0.8)
+emit('hair_bangs',_bg,'hair',(14,12),pivot=mpt(CX,MH*0.07))
 fl=np.asarray(Image.open('/home/claude/l2d/flower_master.png').convert('RGBA')).astype(np.float32)
 emit('bow_head_L',fl,'accessory',(8,10),pivot=mpt(785,215))
 # manifest
