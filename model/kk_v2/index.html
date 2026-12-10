@@ -26,7 +26,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges}
 .hide{display:none}
 </style></head><body><div class="wrap">
 <h1>小克 · 像素模型 v2</h1>
-<div class="sub">全身是一帧帧画出来的动作；半身是 Live2D 式网格变形，再压回像素格和固定调色板。</div>
+<div class="sub">全身是一帧帧画出来的动作；半身是 2.5D 头部投影 + 发束骨骼物理，再压回像素格和固定调色板。</div>
 <div class="tabs"><button class="tab ac" data-t="full">全身 · 逐帧</button><button class="tab" data-t="half">半身 · Live2D 像素</button></div>
 <div class="stage" id="stage">
   <div class="floor" id="floor"></div><div class="shadow" id="shadow"></div>
@@ -44,7 +44,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges}
 <div class="ask" id="askBox"><input id="q" placeholder="跟小克说点什么，她自己决定怎么动…" maxlength="120"><button id="go">发送</button></div>
 <div class="hint" id="askHint"></div>
 </div>
-<script src="live.js"></script><script src="half_def.js"></script>
+<script src="rig25.js"></script><script src="live.js"></script><script src="half_def.js"></script>
 <script>
 const NAMES={idle:'待机',talk:'说话',task:'接任务',work:'敲键盘',cheer:'欢呼',wave:'挥手',heart:'比心',stretch:'伸懒腰',poke:'被戳',think:'思考',oops:'出错了',doze:'打瞌睡',coffee:'喝咖啡',pinch:'捏脸',knock:'敲敲',chin:'托腮'};
 const LINES={poke:['干嘛戳我…','再戳收费哦。','嗯？叫我？'],cheer:['搞定啦！','耶～'],heart:['给你的。','比心～别告诉别人'],wave:['嗨～','你来啦'],oops:['啊…出错了','这个不算'],doze:['zzz…','五分钟…就五分钟'],think:['让我想想…'],coffee:['续命中…'],stretch:['唔——坐太久了'],work:['在写了在写了'],task:['收到，交给我'],knock:['有人吗～'],chin:['…在想你的问题'],pinch:['唔…松手'],talk:['跟你说哦…']};
@@ -70,7 +70,7 @@ function autoTick(){if(!autoOn)return;if(cur==='idle'&&mode==='full')play(pick([
 const hcv=document.getElementById('hcv');let M=null;
 function sizeH(){const k=Math.max(1,Math.min(stage.clientWidth*1.25,stage.clientHeight*0.98)/209);hcv.style.width=209*k+'px';hcv.style.height=209*k+'px'}
 async function initHalf(){const meta=await (await fetch('half/meta.json')).json(),pal=await (await fetch('half/pal.json')).json();const kf={};for(const k of ['up','down','left','right']){try{const r=await fetch('half/kf_'+k+'.json');if(r.ok)kf[k]=await r.json()}catch(e){}}
-  M=await XKLive.load(hcv,HALF_DEF('half/',meta,pal,kf));sizeH();
+  M=await XKLive.load(hcv,HALF_DEF('half/',meta,pal));sizeH();
   const ex=document.getElementById('exprs');
   [['普通',()=>{M.setState({eyes:'open'});}],['开心',()=>{M.setState({eyes:'happy'});M.kick=1.5;say(pick(['嘿嘿','今天心情不错']))}],['闭眼',()=>M.setState({eyes:'closed'})],['说话',()=>{M.say(2200);say('嗯嗯，我在听～')}],['甩头发',()=>{M.hold=1;M.t.angleX=1;setTimeout(()=>M.t.angleX=-1,260);setTimeout(()=>{M.t.angleX=0;M.hold=0},620)}],['左右看看',()=>{M.look=[-1,0];setTimeout(()=>M.look=[1,0],900);setTimeout(()=>M.look=null,1800)}],['抬头低头',()=>{M.look=[0,-1];setTimeout(()=>M.look=[0,1],900);setTimeout(()=>M.look=null,1800)}]].forEach(([t,f])=>{const b=document.createElement('button');b.className='chip';b.textContent=t;b.onclick=f;ex.appendChild(b)});
   let lt;stage.addEventListener('pointermove',e=>{if(mode!=='half')return;const r=hcv.getBoundingClientRect();const x=((e.clientX-r.left)/r.width-.5)*2,y=((e.clientY-r.top)/r.height-.42)*2;M.look=[Math.max(-1,Math.min(1,x)),Math.max(-1,Math.min(1,y))];clearTimeout(lt);lt=setTimeout(()=>M.look=null,2500)});

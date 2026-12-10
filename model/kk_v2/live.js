@@ -27,8 +27,17 @@ class Live{
   setState(s){Object.assign(this.state,s)}
   say(ms){this.talkUntil=performance.now()+ms}
   meshOf(L){const [nx,ny]=L.grid||[6,6];const w=L.img.width,h=L.img.height;const pts=[];for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++)pts.push([i/nx*w,j/ny*h]);return{nx,ny,pts}}
+  headPos(L,x,y){const D=this.def,H=D.head25,p=this.p;let X=x,Y=y;
+    if(L.breath){const k=Math.max(0,(L.breath.y1-Y)/(L.breath.y1-L.breath.y0));Y-=p.breath*L.breath.amt*k;X+=p.bodyX*L.breath.sway*k}
+    if(L.h25){const Z=L.h25;const hz=XKRig25.headZ(H,x,y,0);let z=Z.mode==='back'?-(hz*0.6)-Z.off:(Z.mode==='hair'?Math.max(hz,H.c*Z.min)+Z.off:hz+Z.off);
+      let w;{let t=(Z.y1-y)/(Z.y1-Z.y0);t=Math.max(0,Math.min(1,t));t=t*t*(3-2*t);w=Z.wmin+(1-Z.wmin)*t}
+      const yaw=p.angleX*H.yawMax,pitch=-p.angleY*H.pitchMax;const r=XKRig25.project(H,X,Y,z,yaw,pitch,w);
+      const roll=(p.roll||0)+p.angleX*H.rollK;if(roll){const c=Math.cos(roll*w),s2=Math.sin(roll*w),dx=r[0]-H.cx,dy=r[1]-H.py;r[0]=H.cx+dx*c-dy*s2;r[1]=H.py+dx*s2+dy*c}
+      X=r[0]+p.bodyX*H.follow*w;Y=r[1]}
+    return [X,Y]}
   deform(L,x,y){// x,y in hi-res space (layer placed). returns deformed point
     const p=this.p;let X=x,Y=y;
+    if(this.def.head25){let r=this.headPos(L,x,y);if(this.chains&&L.chain)r=this.chains.apply(L.name,x,y,r[0],r[1]);return r}
     // body sway / breath
     if(L.breath){const k=Math.max(0,(L.breath.y1-Y)/(L.breath.y1-L.breath.y0));Y-=p.breath*L.breath.amt*k;X+=p.bodyX*L.breath.sway*k}
     if(L.kf&&this.def.kf){const K=this.def.kf,w=L.kf;const fx=x,fy=y;
@@ -58,6 +67,9 @@ class Live{
     if(!this.hold){t.angleX=Math.sin(this.time*.37)*.25+Math.sin(this.time*.91)*.08+(this.look?this.look[0]*.6:0);t.angleY=Math.sin(this.time*.29)*.15+(this.look?this.look[1]*.5:0);t.bodyX=Math.sin(this.time*.33)*.3}
     if(this.look){t.eyeX=this.look[0];t.eyeY=this.look[1]}
     // physics for bend layers: pendulum driven by head motion
+    if(this.def.chains&&!this.chains){this.chains=new XKRig25.Chains(this.def.head25,this.def.chains);this._lmap={};for(const L of this.def.layers)this._lmap[L.name]=L}
+    if(this.chains){const self=this;const hv=(p.angleX-(this._pax??p.angleX))/Math.max(dt,1e-3),bv=(p.bodyX-(this._pbx??p.bodyX))/Math.max(dt,1e-3),vv=(p.angleY-(this._pay??p.angleY))/Math.max(dt,1e-3);this._pax=p.angleX;this._pbx=p.bodyX;this._pay=p.angleY;
+      const G=this.def.hairGain||5000;this.chains.step(dt,(x,y,z,ln)=>self.headPos(self._lmap[ln],x,y),[-(hv*G+bv*G*0.6)+(this.kick||0)*9000,-vv*G*0.3])}
     const bl=[];for(const L of this.def.layers){if(L.bend)bl.push([L.name,L.bend]);if(L.bends)L.bends.forEach((B,i)=>bl.push([L.name+i,B]))}
     for(const [nm,BB] of bl){const L={bend:BB};const ph=this.phys[nm]||(this.phys[nm]={a:0,v:0,prev:p.angleX,pb:p.bodyX});
       const drive=-(p.angleX-ph.prev)/Math.max(dt,1e-3)*(L.bend.k||0.06)-(p.bodyX-ph.pb)/Math.max(dt,1e-3)*0.04+(this.kick||0)*(L.bend.kick||1);ph.prev=p.angleX;ph.pb=p.bodyX;
