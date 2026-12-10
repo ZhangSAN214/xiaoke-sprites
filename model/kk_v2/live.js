@@ -31,8 +31,12 @@ class Live{
     const p=this.p;let X=x,Y=y;
     // body sway / breath
     if(L.breath){const k=Math.max(0,(L.breath.y1-Y)/(L.breath.y1-L.breath.y0));Y-=p.breath*L.breath.amt*k;X+=p.bodyX*L.breath.sway*k}
+    if(L.kf&&this.def.kf){const K=this.def.kf,w=L.kf;const fx=x,fy=y;
+      const add=(F,a)=>{if(!F||a<=0)return;const g=F.n,cx=Math.max(0,Math.min(g-1.001,fx/K.W*(g-1))),cy=Math.max(0,Math.min(g-1.001,fy/K.H*(g-1)));const i=Math.floor(cx),j=Math.floor(cy),u=cx-i,v=cy-j;const d=F.d;
+        const at=(ii,jj,k)=>d[(jj*g+ii)*2+k];for(let k=0;k<2;k++){const val=at(i,j,k)*(1-u)*(1-v)+at(i+1,j,k)*u*(1-v)+at(i,j+1,k)*(1-u)*v+at(i+1,j+1,k)*u*v;if(k)Y+=val*a*w;else X+=val*a*w}};
+      add(K.up,-p.angleY);add(K.down,p.angleY);add(K.left,-p.angleX);add(K.right,p.angleX)}
     if(L.turn){const T=L.turn,d=L.depth||0;let wy=1;if(T.y1){wy=Math.max(0,Math.min(1,(T.y1-Y)/(T.y1-T.y0)));wy=wy*wy*(3-2*wy)}
-      const ax=p.angleX*0.16*wy,ay=p.angleY*0.10*wy;const X0=X,Y0=Y;
+      const K=this.def.kf||{};const ax=(L.kf&&K.left?0.04:0.16)*p.angleX*wy,ay=(L.kf&&K.up?0.02:0.10)*p.angleY*wy;const X0=X,Y0=Y;
       const u=(X-T.cx)/T.rx,cu=Math.sqrt(Math.max(0,1-u*u));X=X+T.rx*(Math.sin(ax)*cu-(1-Math.cos(ax))*u)+p.angleX*d*T.rx*0.06*wy;
       const v=(Y-T.cy)/T.ry,cv=Math.sqrt(Math.max(0,1-v*v));Y=Y+T.ry*(Math.sin(ay)*cv-(1-Math.cos(ay))*v)+p.angleY*d*T.ry*0.04*wy;
       // neck follow: head rotates slightly with angleX (roll)
