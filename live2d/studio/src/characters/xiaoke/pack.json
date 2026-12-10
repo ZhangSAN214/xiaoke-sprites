@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "id": "xiaoke",
+  "order": 0,
+  "accent": "#FF8A4C",
+  "assetBase": "./characters/xiaoke",
+  "rig": "rig.json",
+  "avatar": { "candidates": ["parts/face_base.png"], "badgeStyle": "portrait" },
+  "render": { "bangsShadow": { "alpha": 0.14, "offsetY": 7 } },
+  "props": [],
+  "license": "CC-BY-NC-4.0",
+  "i18n": {
+    "zh-CN": { "name": "小克", "studioTitle": "小克 Studio", "tagline": "橙发麻花辫 · 半身 Live2D", "featureHint": "眼神跟随、眨眼、口型、头发物理", "keywords": "小克 xiaoke claude 橙发 麻花辫 雏菊" },
+    "en": { "name": "Xiaoke", "studioTitle": "Xiaoke Studio", "tagline": "Orange braid · half-body Live2D", "featureHint": "Gaze follow, blink, lip-sync, hair physics", "keywords": "xiaoke claude orange braid daisy" }
+  }
+}

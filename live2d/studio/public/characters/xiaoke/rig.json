@@ -1,0 +1,600 @@
+{
+ "modelName": "小克 Xiaoke · half-body (ChatGPT layers)",
+ "version": "0.1.0",
+ "canvasWidth": 864,
+ "canvasHeight": 1152,
+ "headPivot": [
+  0.5,
+  0.3824553978472026
+ ],
+ "neckPivot": [
+  0.5,
+  0.4165553978472026
+ ],
+ "eyeLCenter": [
+  0.5736458404383512,
+  0.2891063876952458
+ ],
+ "eyeRCenter": [
+  0.4354967158687232,
+  0.28980440799915935
+ ],
+ "mouthCenter": [
+  0.5089353736551323,
+  0.34829519845885426
+ ],
+ "parts": [
+  {
+   "id": "back_hair",
+   "name": "back_hair",
+   "nameZh": "back_hair",
+   "group": "hair",
+   "zIndex": 0,
+   "pivot": [
+    0.5,
+    0.09325
+   ],
+   "meshCols": 16,
+   "meshRows": 14,
+   "src": "./characters/xiaoke/parts/back_hair.png",
+   "bounds": {
+    "x": 156,
+    "y": 28,
+    "w": 552,
+    "h": 729
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "body_inner",
+   "name": "body_inner",
+   "nameZh": "body_inner",
+   "group": "body",
+   "zIndex": 1,
+   "pivot": [
+    0.5,
+    0.40105539784720257
+   ],
+   "meshCols": 16,
+   "meshRows": 36,
+   "src": "./characters/xiaoke/parts/body_inner.png",
+   "bounds": {
+    "x": 198,
+    "y": 428,
+    "w": 467,
+    "h": 329
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "ear_R",
+   "name": "ear_R",
+   "nameZh": "ear_R",
+   "group": "head",
+   "zIndex": 2,
+   "pivot": [
+    0.3628472222222222,
+    0.3342013888888889
+   ],
+   "meshCols": 4,
+   "meshRows": 4,
+   "src": "./characters/xiaoke/parts/ear_R.png",
+   "bounds": {
+    "x": 286,
+    "y": 343,
+    "w": 55,
+    "h": 84
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "ear_L",
+   "name": "ear_L",
+   "nameZh": "ear_L",
+   "group": "head",
+   "zIndex": 3,
+   "pivot": [
+    0.6377314814814815,
+    0.3342013888888889
+   ],
+   "meshCols": 4,
+   "meshRows": 4,
+   "src": "./characters/xiaoke/parts/ear_L.png",
+   "bounds": {
+    "x": 523,
+    "y": 343,
+    "w": 56,
+    "h": 84
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "face_base",
+   "name": "face_base",
+   "nameZh": "face_base",
+   "group": "head",
+   "zIndex": 4,
+   "pivot": [
+    0.5,
+    0.37005539784720265
+   ],
+   "meshCols": 14,
+   "meshRows": 14,
+   "src": "./characters/xiaoke/parts/face_base.png",
+   "bounds": {
+    "x": 304,
+    "y": 201,
+    "w": 250,
+    "h": 305
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "nose",
+   "name": "nose",
+   "nameZh": "nose",
+   "group": "face",
+   "zIndex": 5,
+   "pivot": [
+    0.5098379629629629,
+    0.3198784722222222
+   ],
+   "meshCols": 2,
+   "meshRows": 2,
+   "src": "./characters/xiaoke/parts/nose.png",
+   "bounds": {
+    "x": 429,
+    "y": 353,
+    "w": 23,
+    "h": 31
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "eye_R_sclera",
+   "name": "eye_R_sclera",
+   "nameZh": "eye_R_sclera",
+   "group": "face",
+   "zIndex": 6,
+   "pivot": [
+    0.4354967158687232,
+    0.28980440799915935
+   ],
+   "meshCols": 8,
+   "meshRows": 4,
+   "src": "./characters/xiaoke/parts/eye_R_sclera.png",
+   "bounds": {
+    "x": 339,
+    "y": 313,
+    "w": 74,
+    "h": 45
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "eye_R_iris",
+   "name": "eye_R_iris",
+   "nameZh": "eye_R_iris",
+   "group": "face",
+   "zIndex": 7,
+   "pivot": [
+    0.4354967158687232,
+    0.28980440799915935
+   ],
+   "meshCols": 6,
+   "meshRows": 6,
+   "src": "./characters/xiaoke/parts/eye_R_iris.png",
+   "bounds": {
+    "x": 347,
+    "y": 304,
+    "w": 60,
+    "h": 60
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "eye_R_highlight_main",
+   "name": "eye_R_highlight_main",
+   "nameZh": "eye_R_highlight_main",
+   "group": "face",
+   "zIndex": 8,
+   "pivot": [
+    0.4354967158687232,
+    0.28980440799915935
+   ],
+   "meshCols": 4,
+   "meshRows": 4,
+   "src": "./characters/xiaoke/parts/eye_R_highlight_main.png",
+   "bounds": {
+    "x": 374,
+    "y": 312,
+    "w": 23,
+    "h": 23
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "eye_R_lashes_lower",
+   "name": "eye_R_lashes_lower",
+   "nameZh": "eye_R_lashes_lower",
+   "group": "face",
+   "zIndex": 9,
+   "pivot": [
+    0.4354967158687232,
+    0.28980440799915935
+   ],
+   "meshCols": 6,
+   "meshRows": 2,
+   "src": "./characters/xiaoke/parts/eye_R_lashes_lower.png",
+   "bounds": {
+    "x": 342,
+    "y": 327,
+    "w": 86,
+    "h": 43
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "eye_R_lashes_upper",
+   "name": "eye_R_lashes_upper",
+   "nameZh": "eye_R_lashes_upper",
+   "group": "face",
+   "zIndex": 10,
+   "pivot": [
+    0.4354967158687232,
+    0.28980440799915935
+   ],
+   "meshCols": 8,
+   "meshRows": 4,
+   "src": "./characters/xiaoke/parts/eye_R_lashes_upper.png",
+   "bounds": {
+    "x": 327,
+    "y": 306,
+    "w": 98,
+    "h": 38
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "eye_R_closed",
+   "name": "eye_R_closed",
+   "nameZh": "eye_R_closed",
+   "group": "face",
+   "zIndex": 11,
+   "pivot": [
+    0.4354967158687232,
+    0.28980440799915935
+   ],
+   "meshCols": 8,
+   "meshRows": 4,
+   "src": "./characters/xiaoke/parts/eye_R_closed.png",
+   "bounds": {
+    "x": 336,
+    "y": 314,
+    "w": 84,
+    "h": 38
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "eye_L_sclera",
+   "name": "eye_L_sclera",
+   "nameZh": "eye_L_sclera",
+   "group": "face",
+   "zIndex": 12,
+   "pivot": [
+    0.5736458404383512,
+    0.2891063876952458
+   ],
+   "meshCols": 8,
+   "meshRows": 4,
+   "src": "./characters/xiaoke/parts/eye_L_sclera.png",
+   "bounds": {
+    "x": 460,
+    "y": 312,
+    "w": 74,
+    "h": 45
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "eye_L_iris",
+   "name": "eye_L_iris",
+   "nameZh": "eye_L_iris",
+   "group": "face",
+   "zIndex": 13,
+   "pivot": [
+    0.5736458404383512,
+    0.2891063876952458
+   ],
+   "meshCols": 6,
+   "meshRows": 6,
+   "src": "./characters/xiaoke/parts/eye_L_iris.png",
+   "bounds": {
+    "x": 466,
+    "y": 304,
+    "w": 60,
+    "h": 60
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "eye_L_highlight_main",
+   "name": "eye_L_highlight_main",
+   "nameZh": "eye_L_highlight_main",
+   "group": "face",
+   "zIndex": 14,
+   "pivot": [
+    0.5736458404383512,
+    0.2891063876952458
+   ],
+   "meshCols": 4,
+   "meshRows": 4,
+   "src": "./characters/xiaoke/parts/eye_L_highlight_main.png",
+   "bounds": {
+    "x": 493,
+    "y": 312,
+    "w": 23,
+    "h": 23
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "eye_L_lashes_lower",
+   "name": "eye_L_lashes_lower",
+   "nameZh": "eye_L_lashes_lower",
+   "group": "face",
+   "zIndex": 15,
+   "pivot": [
+    0.5736458404383512,
+    0.2891063876952458
+   ],
+   "meshCols": 6,
+   "meshRows": 2,
+   "src": "./characters/xiaoke/parts/eye_L_lashes_lower.png",
+   "bounds": {
+    "x": 445,
+    "y": 327,
+    "w": 87,
+    "h": 43
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "eye_L_lashes_upper",
+   "name": "eye_L_lashes_upper",
+   "nameZh": "eye_L_lashes_upper",
+   "group": "face",
+   "zIndex": 16,
+   "pivot": [
+    0.5736458404383512,
+    0.2891063876952458
+   ],
+   "meshCols": 8,
+   "meshRows": 4,
+   "src": "./characters/xiaoke/parts/eye_L_lashes_upper.png",
+   "bounds": {
+    "x": 448,
+    "y": 306,
+    "w": 98,
+    "h": 37
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "eye_L_closed",
+   "name": "eye_L_closed",
+   "nameZh": "eye_L_closed",
+   "group": "face",
+   "zIndex": 17,
+   "pivot": [
+    0.5736458404383512,
+    0.2891063876952458
+   ],
+   "meshCols": 8,
+   "meshRows": 4,
+   "src": "./characters/xiaoke/parts/eye_L_closed.png",
+   "bounds": {
+    "x": 453,
+    "y": 314,
+    "w": 84,
+    "h": 37
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "mouth_cavity",
+   "name": "mouth_cavity",
+   "nameZh": "mouth_cavity",
+   "group": "face",
+   "zIndex": 18,
+   "pivot": [
+    0.5089353736551323,
+    0.34829519845885426
+   ],
+   "meshCols": 8,
+   "meshRows": 6,
+   "src": "./characters/xiaoke/parts/mouth_cavity.png",
+   "bounds": {
+    "x": 410,
+    "y": 378,
+    "w": 62,
+    "h": 50
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "mouth_pout",
+   "name": "mouth_pout",
+   "nameZh": "mouth_pout",
+   "group": "face",
+   "zIndex": 19,
+   "pivot": [
+    0.5089353736551323,
+    0.34829519845885426
+   ],
+   "meshCols": 6,
+   "meshRows": 6,
+   "src": "./characters/xiaoke/parts/mouth_pout.png",
+   "bounds": {
+    "x": 426,
+    "y": 384,
+    "w": 30,
+    "h": 35
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "mouth_closed",
+   "name": "mouth_closed",
+   "nameZh": "mouth_closed",
+   "group": "face",
+   "zIndex": 20,
+   "pivot": [
+    0.5089353736551323,
+    0.34829519845885426
+   ],
+   "meshCols": 8,
+   "meshRows": 4,
+   "src": "./characters/xiaoke/parts/mouth_closed.png",
+   "bounds": {
+    "x": 416,
+    "y": 392,
+    "w": 49,
+    "h": 20
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "brow_R",
+   "name": "brow_R",
+   "nameZh": "brow_R",
+   "group": "face",
+   "zIndex": 21,
+   "pivot": [
+    0.4270833333333333,
+    0.2495659722222222
+   ],
+   "meshCols": 8,
+   "meshRows": 2,
+   "src": "./characters/xiaoke/parts/brow_R.png",
+   "bounds": {
+    "x": 318,
+    "y": 273,
+    "w": 102,
+    "h": 29
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "brow_L",
+   "name": "brow_L",
+   "nameZh": "brow_L",
+   "group": "face",
+   "zIndex": 22,
+   "pivot": [
+    0.5868055555555556,
+    0.2495659722222222
+   ],
+   "meshCols": 8,
+   "meshRows": 2,
+   "src": "./characters/xiaoke/parts/brow_L.png",
+   "bounds": {
+    "x": 456,
+    "y": 273,
+    "w": 102,
+    "h": 29
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "hair_side_R",
+   "name": "hair_side_R",
+   "nameZh": "hair_side_R",
+   "group": "hair",
+   "zIndex": 23,
+   "pivot": [
+    0.4008,
+    0.14284999999999998
+   ],
+   "meshCols": 10,
+   "meshRows": 14,
+   "src": "./characters/xiaoke/parts/hair_side_R.png",
+   "bounds": {
+    "x": 200,
+    "y": 107,
+    "w": 193,
+    "h": 632
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "hair_side_L",
+   "name": "hair_side_L",
+   "nameZh": "hair_side_L",
+   "group": "hair",
+   "zIndex": 24,
+   "pivot": [
+    0.5992,
+    0.14284999999999998
+   ],
+   "meshCols": 10,
+   "meshRows": 14,
+   "src": "./characters/xiaoke/parts/hair_side_L.png",
+   "bounds": {
+    "x": 472,
+    "y": 79,
+    "w": 202,
+    "h": 670
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "hair_bangs",
+   "name": "hair_bangs",
+   "nameZh": "hair_bangs",
+   "group": "hair",
+   "zIndex": 25,
+   "pivot": [
+    0.5,
+    0.07465000000000001
+   ],
+   "meshCols": 14,
+   "meshRows": 12,
+   "src": "./characters/xiaoke/parts/hair_bangs.png",
+   "bounds": {
+    "x": 269,
+    "y": 28,
+    "w": 329,
+    "h": 331
+   },
+   "visible": true,
+   "opacity": 1
+  }
+ ]
+}
