@@ -1949,7 +1949,7 @@ export class Live2DWebGLRenderer {
           }
           const sideSign = isLeftPart ? 1 : -1;
           x = boxCx + (x - boxCx) * (1 - Math.max(0, -ax * sideSign) * 0.10);
-          this.applyHeadTransformInPlace(x, y, 0.72, 0.68, 0.05);
+          this.applyHeadTransformInPlace(x, y, 0.73, 0.69, 0.05);
           x = this.tmpX;
           y = this.tmpY;
           break;
@@ -1965,7 +1965,7 @@ export class Live2DWebGLRenderer {
           y = boxCy + (y - boxCy) * pupilScale * jellySquashY + gazeY;
           const sideSign = isLeftPart ? 1 : -1;
           x = boxCx + (x - boxCx) * (1 - Math.max(0, -ax * sideSign) * 0.09);
-          this.applyHeadTransformInPlace(x, y, 0.74, 0.69, 0.05);
+          this.applyHeadTransformInPlace(x, y, 0.73, 0.69, 0.05);
           x = this.tmpX;
           y = this.tmpY;
           break;
@@ -1980,7 +1980,7 @@ export class Live2DWebGLRenderer {
           y = boxCy + (y - boxCy) * blinkSquishY + gazeY;
           const sideSign = isLeftPart ? 1 : -1;
           x = boxCx + (x - boxCx) * (1 - Math.max(0, -ax * sideSign) * 0.09);
-          this.applyHeadTransformInPlace(x, y, 0.76, 0.70, 0.05);
+          this.applyHeadTransformInPlace(x, y, 0.73, 0.69, 0.05);
           x = this.tmpX;
           y = this.tmpY;
           break;
@@ -1990,7 +1990,7 @@ export class Live2DWebGLRenderer {
           y += -p.ParamEyeBallY * 6.0 + p.ParamEyeJellyY * 2.2;
           const sideSign = isLeftPart ? 1 : -1;
           x = boxCx + (x - boxCx) * (1 - Math.max(0, -ax * sideSign) * 0.09);
-          this.applyHeadTransformInPlace(x, y, 0.75, 0.70, 0.05);
+          this.applyHeadTransformInPlace(x, y, 0.73, 0.69, 0.05);
           x = this.tmpX;
           y = this.tmpY;
           break;
@@ -2007,7 +2007,7 @@ export class Live2DWebGLRenderer {
           y = this.tmpY + gazeY;
           const sideSign = isLeftPart ? 1 : -1;
           x = boxCx + (x - boxCx) * (1 - Math.max(0, -ax * sideSign) * 0.09);
-          this.applyHeadTransformInPlace(x, y, 0.76, 0.70, 0.05);
+          this.applyHeadTransformInPlace(x, y, 0.73, 0.69, 0.05);
           x = this.tmpX;
           y = this.tmpY;
           break;
@@ -2039,7 +2039,7 @@ export class Live2DWebGLRenderer {
           y -= smile * 4.2 * arch;
           const sideSign = isLeftPart ? 1 : -1;
           x = boxCx + (x - boxCx) * (1 - Math.max(0, -ax * sideSign) * 0.10);
-          this.applyHeadTransformInPlace(x, y, 0.72, 0.68, 0.05);
+          this.applyHeadTransformInPlace(x, y, 0.73, 0.69, 0.05);
           x = this.tmpX;
           y = this.tmpY;
           break;
@@ -2053,7 +2053,7 @@ export class Live2DWebGLRenderer {
           y += closeAmt * 11.0 * curve - wideAmt * 5.0 * curve - smile * 1.8 * curve;
           const sideSign = isLeftPart ? 1 : -1;
           x = boxCx + (x - boxCx) * (1 - Math.max(0, -ax * sideSign) * 0.10);
-          this.applyHeadTransformInPlace(x, y, 0.74, 0.70, 0.05);
+          this.applyHeadTransformInPlace(x, y, 0.73, 0.69, 0.05);
           x = this.tmpX;
           y = this.tmpY;
           break;
@@ -2536,14 +2536,14 @@ export class Live2DWebGLRenderer {
         for (let li = 0; li < this.lashThroughParts.length; li++) {
           const tp = this.lashThroughParts[li];
           if (tp.meta.visible && tp.liveOpacity > 0.02) {
-            this.drawPartMesh(tp, tp.liveOpacity * 0.28, 0, 0, 0, 0);
+            /* 小克: no translucent lashes over bangs — hair already overlaps the eyes in this art */
           }
         }
 
         for (let bi = 0; bi < this.browParts.length; bi++) {
           const bp = this.browParts[bi];
           if (bp.meta.visible && bp.liveOpacity > 0.02) {
-            this.drawPartMesh(bp, bp.liveOpacity * 0.68, 0, 0, 0, 0);
+            this.drawPartMesh(bp, bp.liveOpacity * 0.25, 0, 0, 0, 0);
           }
         }
 

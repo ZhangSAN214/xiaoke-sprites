@@ -8,7 +8,9 @@ import scipy.ndimage as nd
 
 SRC = '/home/claude/l2d/sheets/'
 OUT = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/l2d/v3/pack'
-W, H = 864, 1152
+SCALE = float(os.environ.get('RIG_SCALE', '1.5'))
+W, H = int(864 * SCALE), int(1152 * SCALE)
+def px(v): return int(round(v * SCALE))
 os.makedirs(OUT + '/parts', exist_ok=True)
 for f in os.listdir(OUT + '/parts'):
     os.remove(OUT + '/parts/' + f)
@@ -32,7 +34,8 @@ M = load('front')
 mvis = M[..., 3] > 128
 lum = lambda a: 0.299 * a[..., 0] + 0.587 * a[..., 1] + 0.114 * a[..., 2]
 
-def align(a, name, region=None, search=40):
+def align(a, name, region=None, search=None):
+    search = search or px(40)
     """gate 3: the sheet must sit on the master canvas. Measure a similarity offset (scale+shift) against the
     master where both are opaque; <=2px is accepted as-is, larger offsets are corrected and reported."""
     if a is None: return a
@@ -76,7 +79,8 @@ def align(a, name, region=None, search=40):
         a = np.asarray(im).astype(np.float32)
     return a
 
-def match_comp(a, comp_mask, ref, scales, win=110):
+def match_comp(a, comp_mask, ref, scales, win=None):
+    win = win or px(110)
     """masked template match of one component of sheet `a` inside `ref` (both RGBA float). returns (cost, s, cx, cy)
     = best scale and the reference position of the component's centroid."""
     ys, xs = np.where(comp_mask & (a[..., 3] > 200))
@@ -171,7 +175,7 @@ if expr is not None:
     _brows = sorted(_cs[:2], key=lambda m: xx[m].mean())  # topmost two = brows (unchanged between sheets)
     expr = align_landmarks(expr, 'expr_alt', feat, _brows)
 back = align(load('back_hair'), 'back_hair')
-body = align(load('body'), 'body', region=yy > 700)
+body = align(load('body'), 'body', region=yy > px(700))
 ears = align(load('ears'), 'ears')
 bangs = align(load('bangs2') if os.path.exists(SRC+'bangs2.webp') else load('bangs'), 'bangs')
 sides = align(load('sides2') if os.path.exists(SRC+'sides2.webp') else load('sides'), 'sides')
@@ -180,11 +184,11 @@ flower = align(flower, 'flower') if flower is not None else None
 
 # ---------- landmarks from the features sheet ----------
 fa = feat[..., 3] > 60
-lab, n = nd.label(nd.binary_dilation(fa, iterations=3))
+lab, n = nd.label(nd.binary_dilation(fa, iterations=px(3)))
 comps = []
 for i in range(1, n + 1):
     c = lab == i; s = int((c & fa).sum())
-    if s < 15: continue
+    if s < 15 * SCALE * SCALE: continue
     cy, cx = yy[c].mean(), xx[c].mean(); ys_, xs_ = np.where(c)
     comps.append(dict(mask=c & fa, cx=cx, cy=cy, size=s, box=(xs_.min(), ys_.min(), xs_.max(), ys_.max())))
 comps.sort(key=lambda c: -c['size'])
@@ -192,31 +196,31 @@ eyes = sorted(comps[:2], key=lambda c: c['cx'])  # screen-left = character right
 eyeR, eyeL = eyes
 eye_y = (eyeR['cy'] + eyeL['cy']) / 2
 rest = comps[2:]
-brows = [c for c in rest if c['cy'] < eye_y - 15]
-lower = [c for c in rest if c['cy'] > eye_y + 15]
-mouth = max([c for c in lower if abs(c['cx'] - MID) < 60], key=lambda c: c['cy'], default=None)
-nose = [c for c in lower if c is not mouth and abs(c['cx'] - MID) < 30]
+brows = [c for c in rest if c['cy'] < eye_y - px(15)]
+lower = [c for c in rest if c['cy'] > eye_y + px(15)]
+mouth = max([c for c in lower if abs(c['cx'] - MID) < px(60)], key=lambda c: c['cy'], default=None)
+nose = [c for c in lower if c is not mouth and abs(c['cx'] - MID) < px(30)]
 mole = [c for c in lower if c is not mouth and abs(c['cx'] - MID) >= 30]
 report.append(f"landmarks eyeR=({eyeR['cx']:.0f},{eyeR['cy']:.0f}) eyeL=({eyeL['cx']:.0f},{eyeL['cy']:.0f}) brows={len(brows)} mouth={'y' if mouth else 'n'} nose={len(nose)} mole={len(mole)}")
 
 # master mole (belongs to the face base only; strip it from every eye layer)
 MOLE = np.zeros((H, W), bool)
 for c in mole:
-    win = nd.binary_dilation(c['mask'], iterations=22)
+    win = nd.binary_dilation(c['mask'], iterations=px(22))
     dk = win & (lum(M) < 110) & (M[..., 3] > 200)
     if dk.any():
         l4, n4 = nd.label(dk); z4 = nd.sum(dk, l4, range(1, n4 + 1)); MOLE |= l4 == (np.argmax(z4) + 1)
     MOLE |= c['mask']
-MOLE_CUT = nd.binary_dilation(MOLE, iterations=4)
-MOLE_WIDE = nd.binary_dilation(MOLE, iterations=14)
+MOLE_CUT = nd.binary_dilation(MOLE, iterations=px(4))
+MOLE_WIDE = nd.binary_dilation(MOLE, iterations=px(14))
 # master mouth line (visible in the master; used for the neutral closed mouth and removed from the face base)
 mmask = None
 if mouth is not None:
-    win = (np.abs(yy - mouth['cy']) < 30) & (np.abs(xx - mouth['cx']) < 60)
-    line = win & (M[..., 3] > 200) & (lum(M) < 185) & ((M[..., 0] - M[..., 2]) > 15)
+    win = (np.abs(yy - mouth['cy']) < px(30)) & (np.abs(xx - mouth['cx']) < px(60))
+    line = win & (M[..., 3] > 200) & (lum(M) < 200) & ((M[..., 0] - M[..., 2]) > 15)
     lab3, n3 = nd.label(nd.binary_dilation(line, iterations=2))
     if n3:
-        szs = nd.sum(line, lab3, range(1, n3 + 1)); mmask = (lab3 == (np.argmax(szs) + 1)) & line
+        szs = nd.sum(line, lab3, range(1, n3 + 1)); mmask = np.isin(lab3, [k + 1 for k, v in enumerate(szs) if v >= 6 * SCALE * SCALE]) & line
         mcy, mcx = yy[mmask].mean(), xx[mmask].mean()
         report.append(f'master mouth at ({mcx:.0f},{mcy:.0f}) vs sheet ({mouth["cx"]:.0f},{mouth["cy"]:.0f})')
 # ---------- 7-layer eye split (port of splitCommercialEye, warm-iris thresholds) ----------
@@ -279,37 +283,103 @@ def split_eye(png, box):
     return out, (cx, cy)
 
 eye_c = {}
+# ---------- eyes: hand-traced openings on the front master (864 canvas coords) ----------
+EYE_POLY = {
+ 'R': dict(poly=[(290,462),(300,458.5),(315,455),(330,454.5),(350,454.5),(370,456),(380,458),(390,462.5),(396,470),(395,472.5),(388,478),(380,485),(370,491.5),(355,494),(340,494),(325,492.5),(310,487.5),(297,478)], ic=(348.4,467), ir=28.6),
+ 'L': dict(poly=[(486,467),(490,462.5),(500,457.5),(520,455),(540,455),(557,456.5),(570,458),(580,460),(584,466),(582,475),(570,483),(560,489),(550,492.5),(533,494),(520,494),(507,491),(498,485),(492,478),(488,472.5)], ic=(525.8,466.5), ir=28.4)}
+from PIL import ImageDraw as _ID
+def poly_alpha(pts, ss=4):
+    im = Image.new('L', (W * ss, H * ss), 0); _ID.Draw(im).polygon([(x * ss * W / 864, y * ss * H / 1152) for x, y in pts], fill=255)
+    return np.asarray(im.resize((W, H), Image.LANCZOS)).astype(np.float32) / 255
+def nfill(rgb, known):
+    idx = nd.distance_transform_edt(~known, return_distances=False, return_indices=True); return rgb[idx[0], idx[1]]
 hairM = (M[..., 0] > 170) & (M[..., 2] < 150) & ((M[..., 0] - M[..., 2]) > 70)
-def eye_source(c):
-    em = nd.binary_dilation(c['mask'], iterations=2)
-    em = nd.binary_fill_holes(nd.binary_closing(em, iterations=3))
-    # iris ellipse from the sheet so orange iris pixels are not mistaken for hair
-    r, g, b, a = [feat[..., i] for i in range(4)]
-    ip = c['mask'] & (a > 120) & (r - b > 60) & (lum(feat) > 70)
-    iy, ix = np.where(ip); icx, icy = ix.mean(), iy.mean()
-    irx = (np.percentile(ix, 98) - np.percentile(ix, 2)) * 0.55; iry = (np.percentile(iy, 98) - np.percentile(iy, 2)) * 0.6
-    inIr = np.hypot((xx - icx) / max(irx, 1), (yy - icy) / max(iry, 1)) < 1.0
-    src = M.copy()
-    strand = em & hairM & ~inIr & (feat[..., 3] > 40)
-    src[strand] = feat[strand]
-    src[..., 3] = M[..., 3] * nd.gaussian_filter(em.astype(np.float32), 0.6)
-    return src
-for side, c in (('R', eyeR), ('L', eyeL)):
-    ps, ctr = split_eye(eye_source(c), c['box']); eye_c[side] = ctr
+def build_eye(side):
+    E = EYE_POLY[side]; S_ = W / 864
+    pa = poly_alpha(E['poly']); op = pa > 0.5
+    Lm = lum(M); sat = M[..., :3].max(-1) - M[..., :3].min(-1)
+    # fit the iris circle to the master's iris pixels inside the opening (amber, not white, not liner-black)
+    # iris circle traced on the master grid (hair strands make automatic fitting unreliable)
+    cx, cy, r = E['ic'][0] * S_, E['ic'][1] * S_, E['ir'] * S_
+    report.append(f'eye {side}: iris fit c=({cx:.1f},{cy:.1f}) r={r:.1f}')
+    dI = np.hypot(xx - cx, yy - cy); circ = dI <= r
+    top = np.full(W, -1); bot = np.full(W, -1)
+    cols = np.where(op.any(0))[0]
+    for x in cols:
+        ys_ = np.where(op[:, x])[0]; top[x], bot[x] = ys_.min(), ys_.max()
+    # sclera: visible master pixels outside the iris; strands / iris area filled from neighbouring sclera
+    known = op & ~nd.binary_dilation(circ, iterations=2) & ~hairM & (Lm > 150)
+    rgb = nd.gaussian_filter(nfill(M[..., :3], known), (2, 2, 0)); rgb = np.where(known[..., None], M[..., :3], rgb)
+    tt = np.zeros((H, W), np.float32)
+    for x in cols: tt[:, x] = (yy[:, x] - top[x]) / max(1, bot[x] - top[x])
+    sh = (np.clip(1 - tt / 0.35, 0, 1) * 0.30 * ~known)[..., None]
+    rgb = rgb * (1 - sh) + np.array([165, 125, 140]) * sh
+    sc = empty(); sc[..., :3] = rgb; sc[..., 3] = np.clip(pa * 1.1, 0, 1) * 255
+    # iris: full disc. visible part = master; hidden top (under the lid) extended upward from the visible rows
+    vis = op & circ
+    ir = empty()
+    ir[vis] = M[vis]
+    hid = circ & ~vis
+    ext = nfill(M[..., :3], vis)
+    ir[hid, :3] = ext[hid] * 0.9; ir[hid, 3] = 255
+    edge = np.clip((r + 0.5 - dI) / 1.2, 0, 1); ir[..., 3] *= edge
+    hl = vis & (Lm > 228) & (sat < 60) & (dI < r * 0.85)
+    hlA = keep(M, nd.binary_dilation(hl, iterations=1).astype(np.float32))
+    ir[hl, :3] = nfill(M[..., :3], vis & ~nd.binary_dilation(hl, iterations=2))[hl]
+    # upper liner + lashes: dark pixels in a band above the opening incl. the wing; strand gaps bridged
+    xa, xb = cols.min(), cols.max()
+    band = np.zeros((H, W), bool)
+    for x in range(max(0, xa - int(22 * S_)), min(W, xb + int(22 * S_))):
+        xc = min(max(x, xa), xb); t0 = top[xc]
+        band[max(0, t0 - int(17 * S_)):t0 + 2, x] = True
+    band &= ~op | (yy < (top[np.clip(xx, xa, xb)] + 2))
+    dark = (Lm < 125) & ~hairM
+    upper = band & dark & (M[..., 3] > 200)
+    lab, n = nd.label(upper)
+    if n > 1:
+        sz = nd.sum(upper, lab, range(1, n + 1)); big = np.argmax(sz) + 1
+        keepc = [k + 1 for k, v in enumerate(sz) if v > 25 * SCALE * SCALE or k + 1 == big]; upper = np.isin(lab, keepc)
+    # bridge strand gaps column-wise inside the liner's x-range
+    ring = nd.binary_dilation(op, iterations=int(4 * S_)) & ~op & dark & (M[..., 3] > 200)
+    upper |= ring & (yy < cy)
+    UL = keep(M, upper.astype(np.float32))
+    liner_cols = np.where(upper.any(0))[0]
+    if len(liner_cols):
+        lt = np.array([np.where(upper[:, x])[0].min() if upper[:, x].any() else -1 for x in range(W)])
+        lb = np.array([np.where(upper[:, x])[0].max() if upper[:, x].any() else -1 for x in range(W)])
+        colr = np.median(M[upper, :3], 0)
+        for x in range(liner_cols.min(), liner_cols.max() + 1):
+            if lt[x] >= 0: continue
+            L_ = x - 1
+            while L_ > 0 and lt[L_] < 0: L_ -= 1
+            R_ = x + 1
+            while R_ < W - 1 and lt[R_] < 0: R_ += 1
+            if lt[L_] < 0 or lt[R_] < 0 or R_ - L_ > 30 * S_: continue
+            f = (x - L_) / (R_ - L_)
+            a0, b0 = int(lt[L_] * (1 - f) + lt[R_] * f), int(lb[L_] * (1 - f) + lb[R_] * f)
+            UL[a0:b0 + 1, x, :3] = colr; UL[a0:b0 + 1, x, 3] = 255
+    # lower lash line: thin dark/red line just below the opening
+    bandL = np.zeros((H, W), bool)
+    for x in cols: bandL[bot[x] - 1:bot[x] + int(9 * S_), x] = True
+    lower = (bandL & (Lm < 175) & (sat < 130) & ~hairM & (M[..., 3] > 200)) | (ring & (yy >= cy))
+    LL = keep(M, lower.astype(np.float32))
+    return dict(sclera=sc, iris=ir, highlight_main=hlA, lashes_upper=UL, lashes_lower=LL), (cx, cy)
+
+for side in ('R', 'L'):
+    ps, ctr = build_eye(side); eye_c[side] = ctr
     pv = (ctr[0] / W, ctr[1] / H)
-    for k in ('sclera', 'iris', 'highlight_sub', 'highlight_main', 'lashes_lower', 'lashes_upper', 'crease'):
-        emit(f'eye_{side}_{k}', ps[k], pv)
+    for k, v in ps.items(): emit(f'eye_{side}_{k}', v, pv)
 
 # ---------- closed eyes + open mouth (expr_alt sheet) ----------
 if expr is not None:
     ea = expr[..., 3] > 60
     for side in ('R', 'L'):
         cx, cy = eye_c[side]
-        m = ea & (np.abs(yy - cy) < 40) & (np.abs(xx - cx) < 75)
+        m = ea & (np.abs(yy - cy) < px(40)) & (np.abs(xx - cx) < px(75))
         emit(f'eye_{side}_closed', keep(expr, m), (cx / W, cy / H), opacity=1)
     if mouth is not None:
         mx0, my0, mx1, my1 = mouth['box']
-        mreg = ea & (yy > my0 - 25) & (yy < my1 + 45) & (np.abs(xx - mouth['cx']) < 60)
+        mreg = ea & (yy > my0 - px(25)) & (yy < my1 + px(45)) & (np.abs(xx - mouth['cx']) < px(60))
         L = lum(expr); r, g, b = expr[..., 0], expr[..., 1], expr[..., 2]
         outline = mreg & ((L < 112))
         teeth = mreg & ~outline & (L > 205) & (r - b < 36)
@@ -324,11 +394,11 @@ if expr is not None:
 if mouth is not None:
     # neutral closed mouth: the master's own line (visible), keyed against the surrounding skin
     my = int(mcy) if mmask is not None else int(mouth['cy']); mx_ = mcx if mmask is not None else mouth['cx']
-    box = nd.binary_dilation(mmask, iterations=4) if mmask is not None else ((yy > my - 28) & (yy < my + 22) & (np.abs(xx - mx_) < 55))
+    box = nd.binary_dilation(mmask, iterations=px(4)) if mmask is not None else ((yy > my - 28) & (yy < my + 22) & (np.abs(xx - mx_) < 55))
     ring = box & ~nd.binary_erosion(box, iterations=4)
     skin = np.median(M[ring, :3], 0)
     dd = np.sqrt(((M[..., :3] - skin) ** 2).sum(-1))
-    ring = nd.binary_dilation(box, iterations=3) & ~box
+    ring = nd.binary_dilation(box, iterations=px(3)) & ~box
     skin = np.median(M[ring, :3], 0); dd = np.sqrt(((M[..., :3] - skin) ** 2).sum(-1))
     al = np.clip((dd - 18) / 30, 0, 1) * box * (M[..., 3] / 255)
     mc = M.copy(); mc[..., 3] = al * 255
@@ -340,8 +410,8 @@ nose_m = np.zeros((H, W), bool)
 for c in nose: nose_m |= c['mask']
 nmask = None
 if nose_m.any():
-    nb = nd.binary_dilation(nose_m, iterations=8)
-    ring = nd.binary_dilation(nb, iterations=3) & ~nb
+    nb = nd.binary_dilation(nose_m, iterations=px(8))
+    ring = nd.binary_dilation(nb, iterations=px(3)) & ~nb
     skin = np.median(M[ring, :3], 0); dd = np.sqrt(((M[..., :3] - skin) ** 2).sum(-1))
     al = np.clip((dd - 14) / 26, 0, 1) * nb * (M[..., 3] / 255)
     nmask = al > 0.25
@@ -354,20 +424,20 @@ face = face_s.copy()
 # eye line (flood-filled from the nose), keep the sheet's clean colours for the feature spots (mouth/nose/mole/eyes).
 mr, mg, mb = M[..., 0], M[..., 1], M[..., 2]
 skinish = (M[..., 3] > 200) & (mr > 200) & (mg > 160) & (mb > 140) & ((mr - mb) < 80) & ~((mr - mb) > 70)
-seed_y = int(nose[0]['cy']) if nose else int(eye_y + 60)
-labm, _ = nd.label(skinish & (yy > eye_y - 5))
+seed_y = int(nose[0]['cy']) if nose else int(eye_y + px(60))
+labm, _ = nd.label(skinish & (yy > eye_y - px(5)))
 k = labm[seed_y, MID] or labm[seed_y + 6, MID]
 if k:
     fr = nd.binary_fill_holes(labm == k)
-    fr = nd.binary_dilation(fr, iterations=3) & (M[..., 3] > 200) & (yy > eye_y + 8)  # include the jaw lineart
-    feat_spots = nd.binary_dilation(feat[..., 3] > 30, iterations=4)
-    if mmask is not None: feat_spots |= nd.binary_dilation(mmask, iterations=5)
-    if nmask is not None: feat_spots |= nd.binary_dilation(nmask, iterations=4)
+    fr = nd.binary_dilation(fr, iterations=px(3)) & (M[..., 3] > 200) & (yy > eye_y + px(8))  # include the jaw lineart
+    feat_spots = nd.binary_dilation(feat[..., 3] > 30, iterations=px(4))
+    if mmask is not None: feat_spots |= nd.binary_dilation(mmask, iterations=px(5))
+    if nmask is not None: feat_spots |= nd.binary_dilation(nmask, iterations=px(4))
     sel = fr & ~feat_spots
     # colour from master where clean, from the (colour-matched) sheet under features
     d = M[sel, :3].mean(0) - face_s[sel & (face_s[..., 3] > 200), :3].mean(0) if (sel & (face_s[..., 3] > 200)).any() else 0
     fs = face_s.copy(); fs[..., :3] = np.clip(fs[..., :3] + d, 0, 255)
-    low = (yy > eye_y + 8)
+    low = (yy > eye_y + px(8))
     face = np.where(low[..., None] & ~fr[..., None], 0, fs)  # drop sheet jaw outside the master jaw
     face[sel] = M[sel]
     under = fr & feat_spots
@@ -375,22 +445,22 @@ if k:
     idx = nd.distance_transform_edt(~known, return_distances=False, return_indices=True)
     face[under, :3] = M[idx[0], idx[1], :3][under]; face[under, 3] = 255
     for c in mole:
-        win = nd.binary_dilation(c['mask'], iterations=22)
+        win = nd.binary_dilation(c['mask'], iterations=px(22))
         dark = win & (lum(M) < 110) & (M[..., 3] > 200) & ((M[..., 0] - M[..., 2]) < 60)
         if dark.any():
             lab2, n2 = nd.label(dark); szs = nd.sum(dark, lab2, range(1, n2 + 1)); mm = lab2 == (np.argmax(szs) + 1)
             mm = nd.binary_dilation(mm, iterations=2); face[mm] = M[mm]
     report.append('face_base: lower-face silhouette locked to master')
 chin = yy[face[..., 3] > 128].max()
-headPivot = (0.5, (chin - 10) / H)
+headPivot = (0.5, (chin - px(10)) / H)
 emit('face_base', face, headPivot)
 emit('ear_R', keep(ears, xx < MID), (eyeR['cx'] / W - 0.06, eye_y / H))
 emit('ear_L', keep(ears, xx >= MID), (eyeL['cx'] / W + 0.06, eye_y / H))
 
 # ---------- body + neck shadow ----------
-emit('body_inner', body, (0.5, (chin + 40) / H))
-ns = empty(); ncx, ncy = MID, chin + 12
-d = np.hypot((xx - ncx) / 46, (yy - ncy) / 22)
+emit('body_inner', body, (0.5, (chin + px(40)) / H))
+ns = empty(); ncx, ncy = MID, chin + px(12)
+d = np.hypot((xx - ncx) / px(46), (yy - ncy) / px(22))
 okb = (body[..., 3] > 120) & (d < 1)
 ns[okb] = [140, 92, 100, 0]; ns[..., 3] = okb * np.power(np.clip(1 - d, 0, 1), 1.55) * 118
 emit('neck_shadow', ns, (0.5, ncy / H))
@@ -399,9 +469,9 @@ emit('neck_shadow', ns, (0.5, ncy / H))
 # the master is the ground truth for the front view: a front hair layer may not cover what the master shows as face
 mr_, mg_, mb_ = M[..., 0], M[..., 1], M[..., 2]
 hairc = (mr_ > 170) & (mb_ < 150) & ((mr_ - mb_) > 70)
-nonhair = (M[..., 3] > 200) & ~hairc & (mr_ > 215) & (mg_ > 170) & (mb_ > 150) & ((mr_ - mb_) > 12) & ((mr_ - mb_) < 70) & (yy > eye_y + 22) & (yy < 720) & (xx > 240) & (xx < 630)
+nonhair = (M[..., 3] > 200) & ~hairc & (mr_ > 215) & (mg_ > 170) & (mb_ > 150) & ((mr_ - mb_) > 12) & ((mr_ - mb_) < 70) & (yy > eye_y + px(22)) & (yy < px(720)) & (xx > px(240)) & (xx < px(630))
 nonhair = nd.binary_opening(nonhair, iterations=1)
-cutm = 1 - nd.gaussian_filter(nonhair.astype(np.float32), 0.8)
+cutm = 1 - nd.gaussian_filter(nd.binary_dilation(MOLE, iterations=px(7)).astype(np.float32), px(1.5))  # only keep the mole uncovered
 bangs = bangs.copy(); bangs[..., 3] *= cutm
 sides = sides.copy(); sides[..., 3] *= cutm
 emit('back_hair', back, (0.5, 0.12))
@@ -412,13 +482,13 @@ crown = bangs[..., 3] > 128
 rows = crown.sum(1)
 cut = top_hair
 for y in range(top_hair, top_hair + int(0.12 * H)):
-    if rows[y] > 70: cut = y; break
-ah = keep(bangs, (yy < cut + 6) * np.clip(1 - (yy - (cut - 4)) / 10, 0, 1))
+    if rows[y] > px(70): cut = y; break
+ah = keep(bangs, (yy < cut + px(6)) * np.clip(1 - (yy - (cut - px(4))) / px(10), 0, 1))
 emit('ahoge', ah, (0.5, cut / H))
-bg = keep(bangs, 1 - (yy < cut + 6) * np.clip(1 - (yy - (cut - 4)) / 10, 0, 1))
-emit('hair_bangs', bg, (0.5, (top_hair + 40) / H))
-emit('hair_side_R', keep(sides, xx < MID), (0.40, (top_hair + 120) / H))
-emit('hair_side_L', keep(sides, xx >= MID), (0.60, (top_hair + 120) / H))
+bg = keep(bangs, 1 - (yy < cut + px(6)) * np.clip(1 - (yy - (cut - px(4))) / px(10), 0, 1))
+emit('hair_bangs', bg, (0.5, (top_hair + px(40)) / H))
+emit('hair_side_R', keep(sides, xx < MID), (0.40, (top_hair + px(120)) / H))
+emit('hair_side_L', keep(sides, xx >= MID), (0.60, (top_hair + px(120)) / H))
 if flower is not None:
     fm = flower[..., 3] > 8
     fy, fx = yy[fm].mean(), xx[fm].mean()
@@ -428,7 +498,7 @@ if flower is not None:
 # ---------- manifest ----------
 mc = parts.get('mouth_closed', {}).get('pivot', [0.5, (eye_y + 120) / H])
 rig = dict(modelName='小克 Xiaoke · NB3-workflow v3 (ChatGPT layers)', version='3.0.0-xiaoke', canvasWidth=W, canvasHeight=H,
-           headPivot=list(headPivot), neckPivot=[0.5, (chin + 40) / H],
+           headPivot=list(headPivot), neckPivot=[0.5, (chin + px(40)) / H],
            eyeLCenter=[eye_c['L'][0] / W, eye_c['L'][1] / H], eyeRCenter=[eye_c['R'][0] / W, eye_c['R'][1] / H],
            mouthCenter=mc, parts=sorted(parts.values(), key=lambda p: p['zIndex']))
 json.dump(rig, open(OUT + '/rig.json', 'w'), ensure_ascii=False, indent=1)
