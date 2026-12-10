@@ -24,6 +24,7 @@ class Live{
     this.buildLUT();this.loop=this.loop.bind(this);this.last=performance.now();requestAnimationFrame(this.loop)}
   buildLUT(){const P=this.def.palette;this.P=P;const lut=new Uint8Array(32768);for(let r=0;r<32;r++)for(let g=0;g<32;g++)for(let b=0;b<32;b++){let best=0,bd=1e9;const R=r*8+4,G=g*8+4,B=b*8+4;for(let i=0;i<P.length;i++){const d=(P[i][0]-R)**2*2+(P[i][1]-G)**2*3+(P[i][2]-B)**2;if(d<bd){bd=d;best=i}}lut[(r<<10)|(g<<5)|b]=best}this.lut=lut}
   set(k,v){this.t[k]=v}
+  shake(a){this.shakeT=this.time;this.shakeA=a||1}
   nudge(x,y,r){const I=this.imp||(this.imp={x:0,y:0,r:0,vx:0,vy:0,vr:0});I.vx+=x;I.vy+=y;I.vr+=(r||0)}
   setState(s){Object.assign(this.state,s)}
   say(ms){this.talkUntil=performance.now()+ms}
@@ -64,6 +65,7 @@ class Live{
     // smooth params toward targets
     for(const k in t){p[k]+=(t[k]-p[k])*Math.min(1,dt*(k.startsWith('eye')?18:7))}
     const I=this.imp||(this.imp={x:0,y:0,r:0,vx:0,vy:0,vr:0});I.vx+=(-I.x*90-I.vx*11)*dt;I.vy+=(-I.y*90-I.vy*11)*dt;I.vr+=(-I.r*90-I.vr*11)*dt;I.x+=I.vx*dt;I.y+=I.vy*dt;I.r+=I.vr*dt;
+    if(this.shakeT!=null){const t=this.time-this.shakeT;if(t>1.3)this.shakeT=null;else{I.x+=Math.sin(t*Math.PI*2*2.6)*Math.exp(-t*2.6)*0.075*(this.shakeA||1)*dt*60;}}
     p.angleX+=I.x;p.angleY+=I.y;p.roll=I.r;p.breath=(Math.sin(this.time*2.1)+1)/2;for(const k of ['angleX','angleY','bodyX','eyeX','eyeY']){if(p[k]>1)p[k]=1;if(p[k]<-1)p[k]=-1}
     // idle drift
     if(!this.hold){t.angleX=Math.sin(this.time*.37)*.25+Math.sin(this.time*.91)*.08+(this.look?this.look[0]*.6:0);t.angleY=Math.sin(this.time*.29)*.15+(this.look?this.look[1]*.5:0);t.bodyX=Math.sin(this.time*.33)*.3}

@@ -39,7 +39,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges}
 </div>
 <div id="halfUI" class="hide">
   <div class="row" id="exprs"></div>
-  <div class="hint">半身：手指/鼠标在画面里移动，她会跟着看；点她的头会开心，头发跟着甩。</div>
+  <div class="hint">半身：手指/鼠标在画面里移动，她会跟着看；戳她一下会晃晃脑袋，头发跟着甩。</div>
 </div>
 <div class="ask" id="askBox"><input id="q" placeholder="跟小克说点什么，她自己决定怎么动…" maxlength="120"><button id="go">发送</button></div>
 <div class="hint" id="askHint"></div>
@@ -72,9 +72,9 @@ function sizeH(){const k=Math.max(1,Math.min(stage.clientWidth*1.25,stage.client
 async function initHalf(){const meta=await (await fetch('half/meta.json')).json(),pal=await (await fetch('half/pal.json')).json();const kf={};for(const k of ['up','down','left','right']){try{const r=await fetch('half/kf_'+k+'.json');if(r.ok)kf[k]=await r.json()}catch(e){}}
   M=await XKLive.load(hcv,HALF_DEF('half/',meta,pal));sizeH();
   const ex=document.getElementById('exprs');
-  [['普通',()=>{M.setState({eyes:'open'});}],['开心',()=>{M.setState({eyes:'happy'});M.nudge(0,3,0.25);say(pick(['嘿嘿','今天心情不错']))}],['闭眼',()=>M.setState({eyes:'closed'})],['说话',()=>{M.say(2200);say('嗯嗯，我在听～')}],['甩头发',()=>{M.hold=1;M.t.angleX=1;setTimeout(()=>M.t.angleX=-1,260);setTimeout(()=>{M.t.angleX=0;M.hold=0},620)}],['左右看看',()=>{M.look=[-1,0];setTimeout(()=>M.look=[1,0],900);setTimeout(()=>M.look=null,1800)}],['抬头低头',()=>{M.look=[0,-1];setTimeout(()=>M.look=[0,1],900);setTimeout(()=>M.look=null,1800)}]].forEach(([t,f])=>{const b=document.createElement('button');b.className='chip';b.textContent=t;b.onclick=f;ex.appendChild(b)});
+  [['普通',()=>{M.setState({eyes:'open'});}],['开心',()=>{M.setState({eyes:'happy'});M.nudge(0,3,0.25);say(pick(['嘿嘿','今天心情不错']))}],['闭眼',()=>M.setState({eyes:'closed'})],['说话',()=>{M.say(2200);say('嗯嗯，我在听～')}],['晃晃脑袋',()=>M.shake(1.2)],['左右看看',()=>{M.look=[-1,0];setTimeout(()=>M.look=[1,0],900);setTimeout(()=>M.look=null,1800)}],['抬头低头',()=>{M.look=[0,-1];setTimeout(()=>M.look=[0,1],900);setTimeout(()=>M.look=null,1800)}]].forEach(([t,f])=>{const b=document.createElement('button');b.className='chip';b.textContent=t;b.onclick=f;ex.appendChild(b)});
   let lt;stage.addEventListener('pointermove',e=>{if(mode!=='half')return;const r=hcv.getBoundingClientRect();const x=((e.clientX-r.left)/r.width-.5)*2,y=((e.clientY-r.top)/r.height-.42)*2;M.look=[Math.max(-1,Math.min(1,x)),Math.max(-1,Math.min(1,y))];clearTimeout(lt);lt=setTimeout(()=>M.look=null,2500)});
-  hcv.addEventListener('click',e=>{const r=hcv.getBoundingClientRect();const y=(e.clientY-r.top)/r.height;const x=(e.clientX-r.left)/r.width-.5;if(y<.45){M.setState({eyes:'happy'});M.nudge(-x*2,4.5,-x*0.6);say(pick(['…摸头可以，就一下','嗯～','头发要乱了啦']));setTimeout(()=>M.setState({eyes:'open'}),1600)}else{M.setState({eyes:'closed'});M.nudge(-x*5,-2.5,x*0.4);say(pick(['干嘛戳我…','再戳收费哦']));setTimeout(()=>M.setState({eyes:'open'}),700)}});
+  hcv.addEventListener('click',e=>{const r=hcv.getBoundingClientRect();const y=(e.clientY-r.top)/r.height;M.shake(y<.45?1:1.3);if(y<.45){M.setState({eyes:'happy'});say(pick(['唔…晃晕了','别摸啦～头发要乱了','嗯～']));setTimeout(()=>M.setState({eyes:'open'}),1400)}else{M.setState({eyes:'closed'});say(pick(['干嘛戳我…','不要不要','再戳收费哦']));setTimeout(()=>M.setState({eyes:'open'}),1000)}});
 }
 /* ---------- 切换 ---------- */
 let mode='full';document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{mode=t.dataset.t;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('ac',x===t));

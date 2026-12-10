@@ -6,15 +6,16 @@ const R={};
 R.headZ=function(H,x,y,zoff){const u=(x-H.cx)/H.a,v=(y-H.cy)/H.b;const s=1-u*u-v*v;
   let z=s>0?H.c*Math.sqrt(s):0;
   // nose bump
-  const nu=(x-H.cx)/18,nv=(y-H.noseY)/16;z+=Math.max(0,1-nu*nu-nv*nv)*6;
+  const nu=(x-H.cx)/18,nv=(y-H.noseY)/16;z+=Math.max(0,1-nu*nu-nv*nv)*(H.nose||6);
   return z+(zoff||0)}
 R.project=function(H,x,y,z,yaw,pitch,w){// returns [x,y]
   yaw*=w;pitch*=w;const cyw=Math.cos(yaw),syw=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
   const dx=x-H.cx,dz=z-H.z0;
   const x1=dx*cyw+dz*syw,z1=-dx*syw+dz*cyw;
   const dy=y-H.py;
-  const y1=dy*cp-z1*sp;
-  return [H.cx+x1,H.py+y1]}
+  const y1=dy*cp-z1*sp;const z2=dy*sp+z1*cp;
+  const f=H.focal?H.focal/(H.focal-(z1-dz)*1):1;
+  return [H.cx+x1*f,H.py+y1]}
 R.neckW=function(H,y){let t=(H.neckY1-y)/(H.neckY1-H.neckY0);t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)}
 // ---------- hair chains ----------
 class Chains{
