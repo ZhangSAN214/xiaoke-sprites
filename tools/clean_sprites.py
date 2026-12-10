@@ -32,6 +32,16 @@ def clean(k,src,dst):
                 if hair>=.55 and not top:
                     hm=(rr[:,0]>140)&(rr[:,0]-rr[:,2]>60)&(rr[:,0]-rr[:,1]>25)&(rr[:,1]<150)
                     col=rr[hm].mean(0);R[comp]=np.clip(col*1.18+12,0,255).astype(int);HOLES.append(comp.sum())
+            # 头发里零散的白色噪点：小块浅色、四周基本是头发 -> 换成柔和的头发高光色
+            br=R.mean(-1);sat=R.max(-1)-R.min(-1)
+            lt=(A>0)&(br>205)&(sat<70)&~rm;lab3,n3=nd.label(lt)
+            if n3:
+                sizes=nd.sum(lt,lab3,range(1,n3+1))
+                for ci in np.nonzero((sizes<=10))[0]+1:
+                    comp=lab3==ci;r2=nd.binary_dilation(comp,iterations=2)&~comp&(A>0)
+                    if not r2.sum(): continue
+                    rr=R[r2];hm=(rr[:,0]>140)&(rr[:,0]-rr[:,2]>60)&(rr[:,0]-rr[:,1]>25)&(rr[:,1]<150)
+                    if hm.mean()>=.6: R[comp]=np.clip(rr[hm].mean(0)*1.22+10,0,255).astype(int)
             A[rm]=0
             # 去污染：新边缘上偏亮的像素，颜色换成内侧邻居的平均色
             op=A>0;edge=op&nd.binary_dilation(~op)
