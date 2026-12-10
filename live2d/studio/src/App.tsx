@@ -171,8 +171,8 @@ function getIsMobileViewport(): boolean {
   return window.innerWidth < 1024;
 }
 
-const DESKTOP_STAGE = { zoom: 1.25, panY: -0.45 };
-const MOBILE_STAGE = { zoom: 1.3, panY: -0.22 };
+const DESKTOP_STAGE = { zoom: 0.84, panY: 0.02 };
+const MOBILE_STAGE = { zoom: 1.05, panY: 0.04 };
 
 function isLocalBridgeHost(): boolean {
   if (typeof window === 'undefined') return false;
@@ -253,9 +253,8 @@ export function App() {
   const [musicChoice, setMusicChoice] = useState<MusicChoice>(
     initialMusicConsent.current === 'on' ? 'default' : 'off',
   );
-  const [musicPromptOpen, setMusicPromptOpen] = useState(
-    !isObsMode && initialMusicConsent.current == null,
-  );
+  // 小克 fork: the default BGM track is not shipped (license), so never prompt for it
+  const [musicPromptOpen, setMusicPromptOpen] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
   const [customMusicUrl, setCustomMusicUrl] = useState<string | null>(null);
   const musicChoiceRef = useRef<MusicChoice>(initialMusicConsent.current === 'on' ? 'default' : 'off');

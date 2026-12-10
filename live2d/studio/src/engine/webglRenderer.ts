@@ -1510,7 +1510,7 @@ export class Live2DWebGLRenderer {
     if (role === PartRole.FACE_BASE) {
       // Avoid double-stacking shader cheek blush on rigs that already provide dedicated blush_L/R parts
       const hasDedicatedBlush = this.partMap.has('blush_L') || this.partMap.has('blush_R');
-      cheekBlush = hasDedicatedBlush ? 0 : Math.max(0, p.ParamCheek) * 0.45;
+      cheekBlush = hasDedicatedBlush ? 0 : Math.max(0, p.ParamCheek);
     }
     if (role === PartRole.BLUSH) {
       opacity *= Math.max(0.15, Math.min(0.88, 0.2 + p.ParamCheek * 0.68));
@@ -2536,14 +2536,14 @@ export class Live2DWebGLRenderer {
         for (let li = 0; li < this.lashThroughParts.length; li++) {
           const tp = this.lashThroughParts[li];
           if (tp.meta.visible && tp.liveOpacity > 0.02) {
-            this.drawPartMesh(tp, tp.liveOpacity * 0.18, 0, 0, 0, 0);
+            this.drawPartMesh(tp, tp.liveOpacity * 0.28, 0, 0, 0, 0);
           }
         }
 
         for (let bi = 0; bi < this.browParts.length; bi++) {
           const bp = this.browParts[bi];
           if (bp.meta.visible && bp.liveOpacity > 0.02) {
-            this.drawPartMesh(bp, bp.liveOpacity * 0.15, 0, 0, 0, 0);
+            this.drawPartMesh(bp, bp.liveOpacity * 0.68, 0, 0, 0, 0);
           }
         }
 

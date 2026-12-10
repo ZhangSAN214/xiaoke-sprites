@@ -1,619 +1,751 @@
 {
- "modelName": "小克 Xiaoke · half-body (ChatGPT layers)",
- "version": "0.1.0",
+ "modelName": "小克 Xiaoke · NB3-workflow v3 (ChatGPT layers)",
+ "version": "3.0.0-xiaoke",
  "canvasWidth": 864,
  "canvasHeight": 1152,
  "headPivot": [
   0.5,
-  0.3815466440008286
+  0.5564236111111112
  ],
  "neckPivot": [
   0.5,
-  0.41564664400082857
+  0.5998263888888888
  ],
  "eyeLCenter": [
-  0.5725829381608238,
-  0.28857218473061663
+  0.6074090093553762,
+  0.41206927623990774
  ],
  "eyeRCenter": [
-  0.43238877894881367,
-  0.2885211032710406
+  0.40372981303173877,
+  0.4123299709613327
  ],
  "mouthCenter": [
-  0.5089353736551323,
-  0.34829519845885426
+  0.5047865376309254,
+  0.49063107385811466
  ],
  "parts": [
   {
    "id": "back_hair",
-   "name": "back_hair",
-   "nameZh": "back_hair",
+   "name": "Back Hair (3-Step)",
+   "nameZh": "后发（三段摆锤）",
    "group": "hair",
    "zIndex": 0,
    "pivot": [
     0.5,
-    0.09325
+    0.12
    ],
    "meshCols": 16,
    "meshRows": 14,
    "src": "./characters/xiaoke/parts/back_hair.png",
    "bounds": {
-    "x": 156,
-    "y": 28,
-    "w": 552,
-    "h": 729
+    "x": 0,
+    "y": 1,
+    "w": 864,
+    "h": 1151
    },
    "visible": true,
    "opacity": 1
   },
   {
    "id": "body_inner",
-   "name": "body_inner",
-   "nameZh": "body_inner",
+   "name": "Inner LC Crop & Legs",
+   "nameZh": "内搭躯干与腿部",
    "group": "body",
-   "zIndex": 1,
+   "zIndex": 4,
    "pivot": [
     0.5,
-    0.4001466440008286
+    0.5998263888888888
    ],
    "meshCols": 16,
    "meshRows": 36,
    "src": "./characters/xiaoke/parts/body_inner.png",
    "bounds": {
-    "x": 198,
-    "y": 428,
-    "w": 467,
-    "h": 329
+    "x": 65,
+    "y": 612,
+    "w": 745,
+    "h": 540
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "neck_shadow",
+   "name": "Dynamic Chin Shadow",
+   "nameZh": "动态下颌颈影",
+   "group": "body",
+   "zIndex": 5,
+   "pivot": [
+    0.5,
+    0.5755208333333334
+   ],
+   "meshCols": 6,
+   "meshRows": 4,
+   "src": "./characters/xiaoke/parts/neck_shadow.png",
+   "bounds": {
+    "x": 387,
+    "y": 638,
+    "w": 91,
+    "h": 52
    },
    "visible": true,
    "opacity": 1
   },
   {
    "id": "ear_R",
-   "name": "ear_R",
-   "nameZh": "ear_R",
+   "name": "Right Ear (NB3 Rear)",
+   "nameZh": "右耳（反视差景深）",
    "group": "head",
-   "zIndex": 2,
+   "zIndex": 13,
    "pivot": [
-    0.36689814814814814,
-    0.2934027777777778
+    0.31553934382278526,
+    0.4050596796468665
    ],
    "meshCols": 4,
    "meshRows": 4,
    "src": "./characters/xiaoke/parts/ear_R.png",
    "bounds": {
-    "x": 289,
-    "y": 296,
-    "w": 56,
-    "h": 84
+    "x": 196,
+    "y": 349,
+    "w": 75,
+    "h": 104
    },
    "visible": true,
    "opacity": 1
   },
   {
    "id": "ear_L",
-   "name": "ear_L",
-   "nameZh": "ear_L",
+   "name": "Left Ear (NB3 Rear)",
+   "nameZh": "左耳（反视差景深）",
    "group": "head",
-   "zIndex": 3,
+   "zIndex": 14,
    "pivot": [
-    0.6417824074074074,
-    0.2934027777777778
+    0.6939130563147418,
+    0.4050596796468665
    ],
    "meshCols": 4,
    "meshRows": 4,
    "src": "./characters/xiaoke/parts/ear_L.png",
    "bounds": {
-    "x": 527,
-    "y": 296,
-    "w": 55,
-    "h": 84
+    "x": 502,
+    "y": 349,
+    "w": 75,
+    "h": 104
    },
    "visible": true,
    "opacity": 1
   },
   {
    "id": "face_base",
-   "name": "face_base",
-   "nameZh": "face_base",
+   "name": "Earless Face (4x4 Bezier)",
+   "nameZh": "无耳脸部底模（四阶贝塞尔）",
    "group": "head",
-   "zIndex": 4,
+   "zIndex": 15,
    "pivot": [
     0.5,
-    0.36914664400082864
+    0.5564236111111112
    ],
    "meshCols": 14,
    "meshRows": 14,
    "src": "./characters/xiaoke/parts/face_base.png",
    "bounds": {
-    "x": 308,
-    "y": 154,
-    "w": 250,
-    "h": 304
+    "x": 234,
+    "y": 178,
+    "w": 390,
+    "h": 482
    },
    "visible": true,
    "opacity": 1
   },
   {
    "id": "nose",
-   "name": "nose",
-   "nameZh": "nose",
+   "name": "Nose (+2.5D Parallax)",
+   "nameZh": "鼻尖（高景深视差）",
    "group": "face",
-   "zIndex": 5,
+   "zIndex": 16,
    "pivot": [
-    0.5098379629629629,
-    0.3198784722222222
+    0.5052083333333334,
+    0.4487847222222222
    ],
    "meshCols": 2,
    "meshRows": 2,
    "src": "./characters/xiaoke/parts/nose.png",
    "bounds": {
-    "x": 429,
-    "y": 353,
-    "w": 23,
-    "h": 31
+    "x": 422,
+    "y": 498,
+    "w": 29,
+    "h": 38
    },
    "visible": true,
    "opacity": 1
   },
   {
    "id": "eye_R_sclera",
-   "name": "eye_R_sclera",
-   "nameZh": "eye_R_sclera",
+   "name": "Right Sclera (Mask)",
+   "nameZh": "右眼眼白（蒙版）",
    "group": "face",
-   "zIndex": 6,
+   "zIndex": 17,
    "pivot": [
-    0.43238877894881367,
-    0.2885211032710406
+    0.40372981303173877,
+    0.4123299709613327
    ],
    "meshCols": 8,
    "meshRows": 4,
    "src": "./characters/xiaoke/parts/eye_R_sclera.png",
    "bounds": {
-    "x": 334,
-    "y": 317,
-    "w": 75,
-    "h": 41
-   },
-   "visible": true,
-   "opacity": 1
-  },
-  {
-   "id": "eye_R_iris",
-   "name": "eye_R_iris",
-   "nameZh": "eye_R_iris",
-   "group": "face",
-   "zIndex": 7,
-   "pivot": [
-    0.43238877894881367,
-    0.2885211032710406
-   ],
-   "meshCols": 6,
-   "meshRows": 6,
-   "src": "./characters/xiaoke/parts/eye_R_iris.png",
-   "bounds": {
-    "x": 353,
-    "y": 302,
-    "w": 56,
-    "h": 57
-   },
-   "visible": true,
-   "opacity": 1
-  },
-  {
-   "id": "eye_R_highlight_main",
-   "name": "eye_R_highlight_main",
-   "nameZh": "eye_R_highlight_main",
-   "group": "face",
-   "zIndex": 8,
-   "pivot": [
-    0.43238877894881367,
-    0.2885211032710406
-   ],
-   "meshCols": 4,
-   "meshRows": 4,
-   "src": "./characters/xiaoke/parts/eye_R_highlight_main.png",
-   "bounds": {
-    "x": 356,
-    "y": 307,
-    "w": 38,
-    "h": 48
-   },
-   "visible": true,
-   "opacity": 1
-  },
-  {
-   "id": "eye_R_lashes_lower",
-   "name": "eye_R_lashes_lower",
-   "nameZh": "eye_R_lashes_lower",
-   "group": "face",
-   "zIndex": 9,
-   "pivot": [
-    0.43238877894881367,
-    0.2885211032710406
-   ],
-   "meshCols": 6,
-   "meshRows": 2,
-   "src": "./characters/xiaoke/parts/eye_R_lashes_lower.png",
-   "bounds": {
-    "x": 330,
-    "y": 322,
-    "w": 83,
-    "h": 40
-   },
-   "visible": true,
-   "opacity": 1
-  },
-  {
-   "id": "eye_R_lashes_upper",
-   "name": "eye_R_lashes_upper",
-   "nameZh": "eye_R_lashes_upper",
-   "group": "face",
-   "zIndex": 10,
-   "pivot": [
-    0.43238877894881367,
-    0.2885211032710406
-   ],
-   "meshCols": 8,
-   "meshRows": 4,
-   "src": "./characters/xiaoke/parts/eye_R_lashes_upper.png",
-   "bounds": {
-    "x": 318,
-    "y": 300,
-    "w": 100,
-    "h": 40
-   },
-   "visible": true,
-   "opacity": 1
-  },
-  {
-   "id": "eye_R_closed",
-   "name": "eye_R_closed",
-   "nameZh": "eye_R_closed",
-   "group": "face",
-   "zIndex": 11,
-   "pivot": [
-    0.43238877894881367,
-    0.2885211032710406
-   ],
-   "meshCols": 8,
-   "meshRows": 4,
-   "src": "./characters/xiaoke/parts/eye_R_closed.png",
-   "bounds": {
-    "x": 313,
-    "y": 315,
-    "w": 103,
-    "h": 43
+    "x": 279,
+    "y": 446,
+    "w": 107,
+    "h": 63
    },
    "visible": true,
    "opacity": 1
   },
   {
    "id": "eye_L_sclera",
-   "name": "eye_L_sclera",
-   "nameZh": "eye_L_sclera",
+   "name": "Left Sclera (Mask)",
+   "nameZh": "左眼眼白（蒙版）",
    "group": "face",
-   "zIndex": 12,
+   "zIndex": 18,
    "pivot": [
-    0.5725829381608238,
-    0.28857218473061663
+    0.6074090093553762,
+    0.41206927623990774
    ],
    "meshCols": 8,
    "meshRows": 4,
    "src": "./characters/xiaoke/parts/eye_L_sclera.png",
    "bounds": {
-    "x": 469,
-    "y": 316,
-    "w": 74,
-    "h": 42
+    "x": 488,
+    "y": 446,
+    "w": 106,
+    "h": 56
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "eye_R_iris",
+   "name": "Right Iris (Jelly)",
+   "nameZh": "右眼虹膜（果冻物理）",
+   "group": "face",
+   "zIndex": 19,
+   "pivot": [
+    0.40372981303173877,
+    0.4123299709613327
+   ],
+   "meshCols": 6,
+   "meshRows": 6,
+   "src": "./characters/xiaoke/parts/eye_R_iris.png",
+   "bounds": {
+    "x": 316,
+    "y": 448,
+    "w": 66,
+    "h": 52
    },
    "visible": true,
    "opacity": 1
   },
   {
    "id": "eye_L_iris",
-   "name": "eye_L_iris",
-   "nameZh": "eye_L_iris",
+   "name": "Left Iris (Jelly)",
+   "nameZh": "左眼虹膜（果冻物理）",
    "group": "face",
-   "zIndex": 13,
+   "zIndex": 20,
    "pivot": [
-    0.5725829381608238,
-    0.28857218473061663
+    0.6074090093553762,
+    0.41206927623990774
    ],
    "meshCols": 6,
    "meshRows": 6,
    "src": "./characters/xiaoke/parts/eye_L_iris.png",
    "bounds": {
-    "x": 469,
-    "y": 302,
-    "w": 57,
-    "h": 57
+    "x": 492,
+    "y": 449,
+    "w": 66,
+    "h": 51
    },
    "visible": true,
    "opacity": 1
   },
   {
-   "id": "eye_L_highlight_main",
-   "name": "eye_L_highlight_main",
-   "nameZh": "eye_L_highlight_main",
+   "id": "eye_R_highlight_main",
+   "name": "Right Jelly Highlight",
+   "nameZh": "右眼果冻主高光",
    "group": "face",
-   "zIndex": 14,
+   "zIndex": 23,
    "pivot": [
-    0.5725829381608238,
-    0.28857218473061663
+    0.40372981303173877,
+    0.4123299709613327
    ],
    "meshCols": 4,
    "meshRows": 4,
-   "src": "./characters/xiaoke/parts/eye_L_highlight_main.png",
+   "src": "./characters/xiaoke/parts/eye_R_highlight_main.png",
    "bounds": {
-    "x": 472,
-    "y": 307,
-    "w": 52,
-    "h": 46
-   },
-   "visible": true,
-   "opacity": 1
-  },
-  {
-   "id": "eye_L_lashes_lower",
-   "name": "eye_L_lashes_lower",
-   "nameZh": "eye_L_lashes_lower",
-   "group": "face",
-   "zIndex": 15,
-   "pivot": [
-    0.5725829381608238,
-    0.28857218473061663
-   ],
-   "meshCols": 6,
-   "meshRows": 2,
-   "src": "./characters/xiaoke/parts/eye_L_lashes_lower.png",
-   "bounds": {
-    "x": 470,
-    "y": 326,
-    "w": 73,
-    "h": 34
-   },
-   "visible": true,
-   "opacity": 1
-  },
-  {
-   "id": "eye_L_lashes_upper",
-   "name": "eye_L_lashes_upper",
-   "nameZh": "eye_L_lashes_upper",
-   "group": "face",
-   "zIndex": 16,
-   "pivot": [
-    0.5725829381608238,
-    0.28857218473061663
-   ],
-   "meshCols": 8,
-   "meshRows": 4,
-   "src": "./characters/xiaoke/parts/eye_L_lashes_upper.png",
-   "bounds": {
-    "x": 457,
-    "y": 299,
-    "w": 97,
-    "h": 41
-   },
-   "visible": true,
-   "opacity": 1
-  },
-  {
-   "id": "eye_L_closed",
-   "name": "eye_L_closed",
-   "nameZh": "eye_L_closed",
-   "group": "face",
-   "zIndex": 17,
-   "pivot": [
-    0.5725829381608238,
-    0.28857218473061663
-   ],
-   "meshCols": 8,
-   "meshRows": 4,
-   "src": "./characters/xiaoke/parts/eye_L_closed.png",
-   "bounds": {
-    "x": 458,
-    "y": 315,
-    "w": 103,
-    "h": 43
-   },
-   "visible": true,
-   "opacity": 1
-  },
-  {
-   "id": "mouth_cavity",
-   "name": "mouth_cavity",
-   "nameZh": "mouth_cavity",
-   "group": "face",
-   "zIndex": 18,
-   "pivot": [
-    0.5089353736551323,
-    0.34829519845885426
-   ],
-   "meshCols": 8,
-   "meshRows": 6,
-   "src": "./characters/xiaoke/parts/mouth_cavity.png",
-   "bounds": {
-    "x": 406,
-    "y": 376,
-    "w": 70,
-    "h": 55
-   },
-   "visible": true,
-   "opacity": 1
-  },
-  {
-   "id": "mouth_pout",
-   "name": "mouth_pout",
-   "nameZh": "mouth_pout",
-   "group": "face",
-   "zIndex": 19,
-   "pivot": [
-    0.5089353736551323,
-    0.34829519845885426
-   ],
-   "meshCols": 6,
-   "meshRows": 6,
-   "src": "./characters/xiaoke/parts/mouth_pout.png",
-   "bounds": {
-    "x": 424,
-    "y": 383,
-    "w": 34,
-    "h": 37
-   },
-   "visible": true,
-   "opacity": 1
-  },
-  {
-   "id": "mouth_closed",
-   "name": "mouth_closed",
-   "nameZh": "mouth_closed",
-   "group": "face",
-   "zIndex": 20,
-   "pivot": [
-    0.5089353736551323,
-    0.34829519845885426
-   ],
-   "meshCols": 8,
-   "meshRows": 4,
-   "src": "./characters/xiaoke/parts/mouth_closed.png",
-   "bounds": {
-    "x": 416,
-    "y": 392,
-    "w": 49,
+    "x": 340,
+    "y": 452,
+    "w": 24,
     "h": 20
    },
    "visible": true,
    "opacity": 1
   },
   {
-   "id": "brow_R",
-   "name": "brow_R",
-   "nameZh": "brow_R",
+   "id": "eye_L_highlight_main",
+   "name": "Left Jelly Highlight",
+   "nameZh": "左眼果冻主高光",
    "group": "face",
-   "zIndex": 21,
+   "zIndex": 24,
    "pivot": [
-    0.4270833333333333,
-    0.2495659722222222
+    0.6074090093553762,
+    0.41206927623990774
+   ],
+   "meshCols": 4,
+   "meshRows": 4,
+   "src": "./characters/xiaoke/parts/eye_L_highlight_main.png",
+   "bounds": {
+    "x": 512,
+    "y": 452,
+    "w": 24,
+    "h": 20
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "eye_R_lashes_lower",
+   "name": "Right Lower Lash",
+   "nameZh": "右眼下睫毛",
+   "group": "face",
+   "zIndex": 27,
+   "pivot": [
+    0.40372981303173877,
+    0.4123299709613327
+   ],
+   "meshCols": 6,
+   "meshRows": 2,
+   "src": "./characters/xiaoke/parts/eye_R_lashes_lower.png",
+   "bounds": {
+    "x": 283,
+    "y": 479,
+    "w": 100,
+    "h": 30
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "eye_L_lashes_lower",
+   "name": "Left Lower Lash",
+   "nameZh": "左眼下睫毛",
+   "group": "face",
+   "zIndex": 28,
+   "pivot": [
+    0.6074090093553762,
+    0.41206927623990774
+   ],
+   "meshCols": 6,
+   "meshRows": 2,
+   "src": "./characters/xiaoke/parts/eye_L_lashes_lower.png",
+   "bounds": {
+    "x": 490,
+    "y": 479,
+    "w": 100,
+    "h": 30
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "eye_R_lashes_upper",
+   "name": "Right Upper Lash",
+   "nameZh": "右眼上睫毛（路径变形）",
+   "group": "face",
+   "zIndex": 29,
+   "pivot": [
+    0.40372981303173877,
+    0.4123299709613327
+   ],
+   "meshCols": 8,
+   "meshRows": 4,
+   "src": "./characters/xiaoke/parts/eye_R_lashes_upper.png",
+   "bounds": {
+    "x": 235,
+    "y": 424,
+    "w": 171,
+    "h": 71
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "eye_L_lashes_upper",
+   "name": "Left Upper Lash",
+   "nameZh": "左眼上睫毛（路径变形）",
+   "group": "face",
+   "zIndex": 30,
+   "pivot": [
+    0.6074090093553762,
+    0.41206927623990774
+   ],
+   "meshCols": 8,
+   "meshRows": 4,
+   "src": "./characters/xiaoke/parts/eye_L_lashes_upper.png",
+   "bounds": {
+    "x": 467,
+    "y": 424,
+    "w": 170,
+    "h": 71
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "eye_R_crease",
+   "name": "Right Double Eyelid",
+   "nameZh": "右眼双眼皮褶皱",
+   "group": "face",
+   "zIndex": 31,
+   "pivot": [
+    0.40372981303173877,
+    0.4123299709613327
+   ],
+   "meshCols": 6,
+   "meshRows": 2,
+   "src": "./characters/xiaoke/parts/eye_R_crease.png",
+   "bounds": {
+    "x": 298,
+    "y": 434,
+    "w": 68,
+    "h": 32
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "eye_L_crease",
+   "name": "Left Double Eyelid",
+   "nameZh": "左眼双眼皮褶皱",
+   "group": "face",
+   "zIndex": 32,
+   "pivot": [
+    0.6074090093553762,
+    0.41206927623990774
+   ],
+   "meshCols": 6,
+   "meshRows": 2,
+   "src": "./characters/xiaoke/parts/eye_L_crease.png",
+   "bounds": {
+    "x": 506,
+    "y": 434,
+    "w": 69,
+    "h": 32
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "eye_R_closed",
+   "name": "Right Closed Smile",
+   "nameZh": "右眼微笑闭眼",
+   "group": "face",
+   "zIndex": 33,
+   "pivot": [
+    0.40372981303173877,
+    0.4123299709613327
+   ],
+   "meshCols": 8,
+   "meshRows": 4,
+   "src": "./characters/xiaoke/parts/eye_R_closed.png",
+   "bounds": {
+    "x": 266,
+    "y": 449,
+    "w": 135,
+    "h": 49
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "eye_L_closed",
+   "name": "Left Closed Smile",
+   "nameZh": "左眼微笑闭眼",
+   "group": "face",
+   "zIndex": 34,
+   "pivot": [
+    0.6074090093553762,
+    0.41206927623990774
+   ],
+   "meshCols": 8,
+   "meshRows": 4,
+   "src": "./characters/xiaoke/parts/eye_L_closed.png",
+   "bounds": {
+    "x": 472,
+    "y": 450,
+    "w": 136,
+    "h": 66
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "mouth_cavity",
+   "name": "Mouth Cavity (Mask)",
+   "nameZh": "口腔内壁（蒙版）",
+   "group": "face",
+   "zIndex": 35,
+   "pivot": [
+    0.5047865376309254,
+    0.49063107385811466
+   ],
+   "meshCols": 8,
+   "meshRows": 6,
+   "src": "./characters/xiaoke/parts/mouth_cavity.png",
+   "bounds": {
+    "x": 395,
+    "y": 543,
+    "w": 82,
+    "h": 70
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "mouth_tongue",
+   "name": "Mouth Tongue",
+   "nameZh": "舌头（蒙版裁剪）",
+   "group": "face",
+   "zIndex": 36,
+   "pivot": [
+    0.5047865376309254,
+    0.49063107385811466
+   ],
+   "meshCols": 6,
+   "meshRows": 4,
+   "src": "./characters/xiaoke/parts/mouth_tongue.png",
+   "bounds": {
+    "x": 399,
+    "y": 560,
+    "w": 74,
+    "h": 52
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "mouth_teeth",
+   "name": "Upper Teeth",
+   "nameZh": "上排牙齿（蒙版裁剪）",
+   "group": "face",
+   "zIndex": 37,
+   "pivot": [
+    0.5047865376309254,
+    0.49063107385811466
+   ],
+   "meshCols": 6,
+   "meshRows": 2,
+   "src": "./characters/xiaoke/parts/mouth_teeth.png",
+   "bounds": {
+    "x": 402,
+    "y": 544,
+    "w": 68,
+    "h": 24
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "mouth_lip_open",
+   "name": "Open Lip Outline",
+   "nameZh": "张口唇线（A/I/E）",
+   "group": "face",
+   "zIndex": 38,
+   "pivot": [
+    0.5047865376309254,
+    0.49063107385811466
+   ],
+   "meshCols": 8,
+   "meshRows": 6,
+   "src": "./characters/xiaoke/parts/mouth_lip_open.png",
+   "bounds": {
+    "x": 395,
+    "y": 543,
+    "w": 82,
+    "h": 70
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "mouth_closed",
+   "name": "Closed Lip Line",
+   "nameZh": "闭口微笑唇线",
+   "group": "face",
+   "zIndex": 40,
+   "pivot": [
+    0.5047865376309254,
+    0.49063107385811466
+   ],
+   "meshCols": 8,
+   "meshRows": 4,
+   "src": "./characters/xiaoke/parts/mouth_closed.png",
+   "bounds": {
+    "x": 406,
+    "y": 563,
+    "w": 65,
+    "h": 25
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "brow_R",
+   "name": "Right Eyebrow (Path)",
+   "nameZh": "右眉毛（三点曲线）",
+   "group": "face",
+   "zIndex": 41,
+   "pivot": [
+    0.39403735632183906,
+    0.37624797376952546
    ],
    "meshCols": 8,
    "meshRows": 2,
    "src": "./characters/xiaoke/parts/brow_R.png",
    "bounds": {
-    "x": 318,
-    "y": 273,
-    "w": 102,
-    "h": 29
+    "x": 285,
+    "y": 422,
+    "w": 109,
+    "h": 31
    },
    "visible": true,
    "opacity": 1
   },
   {
    "id": "brow_L",
-   "name": "brow_L",
-   "nameZh": "brow_L",
+   "name": "Left Eyebrow (Path)",
+   "nameZh": "左眉毛（三点曲线）",
    "group": "face",
-   "zIndex": 22,
+   "zIndex": 42,
    "pivot": [
-    0.5868055555555556,
-    0.2495659722222222
+    0.6154283500774729,
+    0.3761773223121907
    ],
    "meshCols": 8,
    "meshRows": 2,
    "src": "./characters/xiaoke/parts/brow_L.png",
    "bounds": {
-    "x": 456,
-    "y": 273,
-    "w": 102,
-    "h": 29
+    "x": 479,
+    "y": 421,
+    "w": 109,
+    "h": 32
    },
    "visible": true,
    "opacity": 1
   },
   {
    "id": "hair_side_R",
-   "name": "hair_side_R",
-   "nameZh": "hair_side_R",
+   "name": "Right Side Hair (3-Step)",
+   "nameZh": "右侧发（独立三段摆）",
    "group": "hair",
-   "zIndex": 23,
+   "zIndex": 43,
    "pivot": [
-    0.4008,
-    0.14284999999999998
+    0.4,
+    0.10416666666666667
    ],
    "meshCols": 10,
    "meshRows": 14,
    "src": "./characters/xiaoke/parts/hair_side_R.png",
    "bounds": {
-    "x": 200,
-    "y": 107,
-    "w": 193,
-    "h": 632
+    "x": 167,
+    "y": 285,
+    "w": 209,
+    "h": 712
    },
    "visible": true,
    "opacity": 1
   },
   {
    "id": "hair_side_L",
-   "name": "hair_side_L",
-   "nameZh": "hair_side_L",
+   "name": "Left Side Hair (3-Step)",
+   "nameZh": "左侧发（独立三段摆）",
    "group": "hair",
-   "zIndex": 24,
+   "zIndex": 44,
    "pivot": [
-    0.5992,
-    0.14284999999999998
+    0.6,
+    0.10416666666666667
    ],
    "meshCols": 10,
    "meshRows": 14,
    "src": "./characters/xiaoke/parts/hair_side_L.png",
    "bounds": {
-    "x": 472,
-    "y": 142,
-    "w": 202,
-    "h": 607
+    "x": 489,
+    "y": 228,
+    "w": 226,
+    "h": 777
    },
    "visible": true,
    "opacity": 1
   },
   {
    "id": "hair_bangs",
-   "name": "hair_bangs",
-   "nameZh": "hair_bangs",
+   "name": "Center Bangs & Crown",
+   "nameZh": "中刘海与头顶发冠",
    "group": "hair",
-   "zIndex": 25,
+   "zIndex": 45,
    "pivot": [
     0.5,
-    0.07465000000000001
+    0.034722222222222224
    ],
    "meshCols": 14,
    "meshRows": 12,
    "src": "./characters/xiaoke/parts/hair_bangs.png",
    "bounds": {
-    "x": 269,
-    "y": 28,
-    "w": 329,
-    "h": 343
+    "x": 65,
+    "y": 0,
+    "w": 620,
+    "h": 618
+   },
+   "visible": true,
+   "opacity": 1
+  },
+  {
+   "id": "ahoge",
+   "name": "Bouncy Ahoge",
+   "nameZh": "独立呆毛（高弹物理）",
+   "group": "hair",
+   "zIndex": 46,
+   "pivot": [
+    0.5,
+    0.0026041666666666665
+   ],
+   "meshCols": 6,
+   "meshRows": 6,
+   "src": "./characters/xiaoke/parts/ahoge.png",
+   "bounds": {
+    "x": 317,
+    "y": 0,
+    "w": 122,
+    "h": 17
    },
    "visible": true,
    "opacity": 1
   },
   {
    "id": "bow_head_L",
-   "name": "bow_head_L",
-   "nameZh": "bow_head_L",
+   "name": "Flower & Ribbon",
+   "nameZh": "雏菊与蝴蝶结",
    "group": "accessory",
-   "zIndex": 26,
+   "zIndex": 47,
    "pivot": [
-    0.638158379373849,
-    0.12330801104972375
+    0.7698618513698229,
+    0.269544322882774
    ],
    "meshCols": 8,
    "meshRows": 10,
    "src": "./characters/xiaoke/parts/bow_head_L.png",
    "bounds": {
-    "x": 487,
-    "y": 91,
-    "w": 178,
-    "h": 249
+    "x": 517,
+    "y": 122,
+    "w": 258,
+    "h": 447
    },
    "visible": true,
    "opacity": 1
