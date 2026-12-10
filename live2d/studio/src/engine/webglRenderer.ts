@@ -2529,14 +2529,14 @@ export class Live2DWebGLRenderer {
         for (let li = 0; li < this.lashThroughParts.length; li++) {
           const tp = this.lashThroughParts[li];
           if (tp.meta.visible && tp.liveOpacity > 0.02) {
-            this.drawPartMesh(tp, tp.liveOpacity * 0.28, 0, 0, 0, 0);
+            this.drawPartMesh(tp, tp.liveOpacity * 0.18, 0, 0, 0, 0);
           }
         }
 
         for (let bi = 0; bi < this.browParts.length; bi++) {
           const bp = this.browParts[bi];
           if (bp.meta.visible && bp.liveOpacity > 0.02) {
-            this.drawPartMesh(bp, bp.liveOpacity * 0.68, 0, 0, 0, 0);
+            this.drawPartMesh(bp, bp.liveOpacity * 0.3, 0, 0, 0, 0);
           }
         }
 

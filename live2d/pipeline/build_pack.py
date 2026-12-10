@@ -6,6 +6,14 @@ os.makedirs(OUT+'/parts',exist_ok=True)
 M=np.asarray(Image.open('/home/claude/l2d/gpt_master.webp').convert('RGBA')).astype(np.float32)
 MH,MW=M.shape[:2]
 CW,CH=864,1152;F=0.62*CW/MW;OX=(CW-MW*F)/2;OY=36
+def depetal(a):
+    if a is None:return a
+    lum=a[...,:3].mean(-1);w=(lum>200)&((a[...,0]-a[...,2])<70)
+    reg=np.zeros(a.shape[:2],bool);reg[:420,600:]=True
+    m0=nd.binary_dilation(w&reg,iterations=3);big=nd.binary_dilation(w&reg,iterations=9)
+    hair=(a[...,0]>190)&(a[...,1]>80)&(a[...,2]<120)
+    m=m0|(big&~hair)
+    a=a.copy();a[...,3]*=(1-m);return a
 def load(n):
     p=S+n+'.webp'
     if not os.path.exists(p):return None
@@ -15,7 +23,10 @@ def load(n):
     if (a[...,3]<10).mean()<0.05:
         g=a[...,1]-np.maximum(a[...,0],a[...,2]);a[...,3]=np.where(g>40,0,255)
     return align(a,n)
+MANUAL={'face':(7,-97),'ears':(7,-95)}
 def align(a,n):
+    if n in MANUAL:
+        dx,dy=MANUAL[n];print(f'  manual {n}: {dx},{dy}');return cv2.warpAffine(a,np.float32([[1,0,dx],[0,1,dy]]),(MW,MH),flags=cv2.INTER_LINEAR,borderValue=(0,0,0,0))
     if n in FEAT: return alignF(a,n)
     if n not in ALIGN: return a
     m=(a[...,3]>128).astype(np.float32)
@@ -82,8 +93,26 @@ def lr_centroids(a,y_lo=0,y_hi=None):
     cxm=(xs.min()+xs.max())/2;L=m&(xx>=cxm);R=m&(xx<cxm)
     if L.sum()<10 or R.sum()<10:return None
     return (xx[L].mean(),yy[L].mean()),(xx[R].mean(),yy[R].mean())
+EYEBOX={'eyes_white':{'R':(352,572,492,636),'L':(606,572,738,636)},
+ 'iris':{'R':(400,563,480,643),'L':(631,563,711,643)},
+ 'lashes':{'R':(303,548,500,642),'L':(608,548,795,642)},
+ 'eyes_closed':{'R':(318,588,492,628),'L':(612,588,786,628)}}
+def fit_side(a,box,side):
+    m=a[...,3]>60;xs=np.where(m.any(0))[0];cx=int((xs.min()+xs.max())/2)
+    sm=m.copy()
+    if side=='R':sm[:,cx:]=False
+    else:sm[:,:cx]=False
+    ys,x2=np.where(sm);bx0,bx1,by0,by1=x2.min(),x2.max(),ys.min(),ys.max()
+    tx0,ty0,tx1,ty1=box;sc=(tx1-tx0)/max(1,bx1-bx0)
+    A=np.float32([[sc,0,(tx0+tx1)/2-sc*(bx0+bx1)/2],[0,sc,(ty0+ty1)/2-sc*(by0+by1)/2]])
+    part=a.copy();part[...,3]*=sm
+    print(f'  fit {side}: s={sc:.2f}')
+    return cv2.warpAffine(part,A,(MW,MH),flags=cv2.INTER_LINEAR,borderValue=(0,0,0,0))
 def alignF(a,n):
-    if n in ('eyes_white','iris','lashes','eyes_closed','eyes_open'):
+    if n in EYEBOX:
+        R=fit_side(a,EYEBOX[n]['R'],'R');L=fit_side(a,EYEBOX[n]['L'],'L')
+        out=R.copy();al=L[...,3:4]/255.0;out[...,:3]=R[...,:3]*(1-al)+L[...,:3]*al;out[...,3]=np.maximum(R[...,3],L[...,3]);return out
+    if n in ('eyes_open',):
         c=lr_centroids(a)
         return sim(a,c,(LM['eyeL'],LM['eyeR']),n) if c else a
     if n=='brows_nose':
@@ -144,7 +173,7 @@ def eye_centers():
 (eLx,eLy),(eRx,eRy)=eye_centers();print('eyes',eLx,eLy,eRx,eRy)
 eye_y=(eLy+eRy)/2
 # back hair
-emit('back_hair',load('back_hair'),'hair',(16,14),pivot=mpt(CX,MH*0.10),fade=70)
+emit('back_hair',depetal(load('back_hair')),'hair',(16,14),pivot=mpt(CX,MH*0.10),fade=70)
 # body + neck
 body=load('body');emit('body_inner',body,'body',(16,36),pivot=mpt(CX,eye_y+MH*0.18),fade=70)
 # ears
@@ -212,10 +241,15 @@ if bn is not None:
 # side hair + braid
 sd=load('sides')
 if sd is not None:
+    _fl=np.asarray(Image.open('/home/claude/l2d/flower_master.png'))[...,3]>0
+    _pet=nd.binary_dilation(_fl,iterations=6)&(yy<330)
+    sd=depetal(sd.copy());sd[...,3]*=(1-_pet)
     sL,sR=split_lr(sd,CX)
     emit('hair_side_R',sR,'hair',(10,14),pivot=mpt(CX-MW*0.16,MH*0.18))
     emit('hair_side_L',sL,'hair',(10,14),pivot=mpt(CX+MW*0.16,MH*0.18))
-emit('hair_bangs',load('bangs'),'hair',(14,12),pivot=mpt(CX,MH*0.07))
+emit('hair_bangs',depetal(load('bangs')),'hair',(14,12),pivot=mpt(CX,MH*0.07))
+fl=np.asarray(Image.open('/home/claude/l2d/flower_master.png').convert('RGBA')).astype(np.float32)
+emit('bow_head_L',fl,'accessory',(8,10),pivot=mpt(785,215))
 # manifest
 hp=mpt(CX,eye_y+MH*0.15);npv=mpt(CX,eye_y+MH*0.205)
 rig=dict(modelName='小克 Xiaoke · half-body (ChatGPT layers)',version='0.1.0',canvasWidth=CW,canvasHeight=CH,
