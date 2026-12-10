@@ -24,12 +24,13 @@ class Live{
     this.buildLUT();this.loop=this.loop.bind(this);this.last=performance.now();requestAnimationFrame(this.loop)}
   buildLUT(){const P=this.def.palette;this.P=P;const lut=new Uint8Array(32768);for(let r=0;r<32;r++)for(let g=0;g<32;g++)for(let b=0;b<32;b++){let best=0,bd=1e9;const R=r*8+4,G=g*8+4,B=b*8+4;for(let i=0;i<P.length;i++){const d=(P[i][0]-R)**2*2+(P[i][1]-G)**2*3+(P[i][2]-B)**2;if(d<bd){bd=d;best=i}}lut[(r<<10)|(g<<5)|b]=best}this.lut=lut}
   set(k,v){this.t[k]=v}
+  nudge(x,y,r){const I=this.imp||(this.imp={x:0,y:0,r:0,vx:0,vy:0,vr:0});I.vx+=x;I.vy+=y;I.vr+=(r||0)}
   setState(s){Object.assign(this.state,s)}
   say(ms){this.talkUntil=performance.now()+ms}
   meshOf(L){const [nx,ny]=L.grid||[6,6];const w=L.img.width,h=L.img.height;const pts=[];for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++)pts.push([i/nx*w,j/ny*h]);return{nx,ny,pts}}
   headPos(L,x,y){const D=this.def,H=D.head25,p=this.p;let X=x,Y=y;
     if(L.breath){const k=Math.max(0,(L.breath.y1-Y)/(L.breath.y1-L.breath.y0));Y-=p.breath*L.breath.amt*k;X+=p.bodyX*L.breath.sway*k}
-    if(L.h25){const Z=L.h25;const hz=XKRig25.headZ(H,x,y,0);let z=Z.mode==='back'?-(hz*0.6)-Z.off:(Z.mode==='hair'?Math.max(hz,H.c*Z.min)+Z.off:hz+Z.off);
+    if(L.h25){const Z=L.h25;const hz=XKRig25.headZ(H,x,y,0);let z;if(Z.mode==='back'){let t=(y-(Z.b0||180))/((Z.b1||330)-(Z.b0||180));t=Math.max(0,Math.min(1,t));t=t*t*(3-2*t);z=Math.max(hz*0.85,H.c*(Z.min||.45))+(Z.top||12)-t*(Z.off||60)}else z=Z.mode==='hair'?Math.max(hz,H.c*Z.min)+Z.off:hz+Z.off;
       let w;{let t=(Z.y1-y)/(Z.y1-Z.y0);t=Math.max(0,Math.min(1,t));t=t*t*(3-2*t);w=Z.wmin+(1-Z.wmin)*t}
       const yaw=p.angleX*H.yawMax,pitch=-p.angleY*H.pitchMax;const r=XKRig25.project(H,X,Y,z,yaw,pitch,w);
       const roll=(p.roll||0)+p.angleX*H.rollK;if(roll){const c=Math.cos(roll*w),s2=Math.sin(roll*w),dx=r[0]-H.cx,dy=r[1]-H.py;r[0]=H.cx+dx*c-dy*s2;r[1]=H.py+dx*s2+dy*c}
@@ -62,7 +63,8 @@ class Live{
   loop(now){const dt=Math.min(.05,(now-this.last)/1000);this.last=now;this.time+=dt;const p=this.p,t=this.t;
     // smooth params toward targets
     for(const k in t){p[k]+=(t[k]-p[k])*Math.min(1,dt*(k.startsWith('eye')?18:7))}
-    p.breath=(Math.sin(this.time*2.1)+1)/2;for(const k of ['angleX','angleY','bodyX','eyeX','eyeY']){if(p[k]>1)p[k]=1;if(p[k]<-1)p[k]=-1}
+    const I=this.imp||(this.imp={x:0,y:0,r:0,vx:0,vy:0,vr:0});I.vx+=(-I.x*90-I.vx*11)*dt;I.vy+=(-I.y*90-I.vy*11)*dt;I.vr+=(-I.r*90-I.vr*11)*dt;I.x+=I.vx*dt;I.y+=I.vy*dt;I.r+=I.vr*dt;
+    p.angleX+=I.x;p.angleY+=I.y;p.roll=I.r;p.breath=(Math.sin(this.time*2.1)+1)/2;for(const k of ['angleX','angleY','bodyX','eyeX','eyeY']){if(p[k]>1)p[k]=1;if(p[k]<-1)p[k]=-1}
     // idle drift
     if(!this.hold){t.angleX=Math.sin(this.time*.37)*.25+Math.sin(this.time*.91)*.08+(this.look?this.look[0]*.6:0);t.angleY=Math.sin(this.time*.29)*.15+(this.look?this.look[1]*.5:0);t.bodyX=Math.sin(this.time*.33)*.3}
     if(this.look){t.eyeX=this.look[0];t.eyeY=this.look[1]}
@@ -78,7 +80,7 @@ class Live{
     // blink
     if(this.blinkT<0&&this.time>this.blinkAt){this.blinkT=0}
     if(this.blinkT>=0){this.blinkT+=dt;if(this.blinkT>.16){this.blinkT=-1;this.blinkAt=this.time+2+Math.random()*3.5}}
-    this.kick=Math.max(-2,Math.min(2,(this.kick||0)))*Math.exp(-dt*8);this.render(now);requestAnimationFrame(this.loop)}
+    this.kick=0;this.render(now);if(this.imp){p.angleX-=this.imp.x;p.angleY-=this.imp.y}requestAnimationFrame(this.loop)}
   pick(L){if(!L.states)return L.img;let s=L.slot==='eyes'?this.state.eyes:this.state.mouth;
     if(L.slot==='eyes'&&s==='open'){if(this.p.eyeX<-.35&&L.states.openL)s='openL';else if(this.p.eyeX>.35&&L.states.openR)s='openR'}
     if(L.slot==='eyes'&&this.blinkT>=0&&/^open/.test(s))s=this.blinkT<.045||this.blinkT>.115?'half':'closed';
