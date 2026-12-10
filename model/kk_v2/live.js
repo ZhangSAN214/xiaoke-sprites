@@ -81,7 +81,7 @@ class Live{
         tri(g,im,sa,sb,sc,dp[a],dp[b],dp[c]);tri(g,im,sb,sd,sc,dp[b],dp[d],dp[c])}
       if(L.clip)g.restore()}
     // pixel snap: downsample + palette
-    const lg=this.lg;lg.clearRect(0,0,D.pw,D.ph);lg.imageSmoothingEnabled=true;lg.imageSmoothingQuality='high';lg.drawImage(this.hi,0,0,D.pw,D.ph);
+    const lg=this.lg;lg.clearRect(0,0,D.pw,D.ph);lg.imageSmoothingEnabled=!!D.smooth;lg.drawImage(this.hi,0,0,D.pw,D.ph);
     const id=lg.getImageData(0,0,D.pw,D.ph),d=id.data,P=this.P,lut=this.lut;
     for(let i=0;i<d.length;i+=4){if(d[i+3]<128){d[i+3]=0;continue}const r=d[i],gg=d[i+1],b=d[i+2];const k=lut[((r>>3)<<10)|((gg>>3)<<5)|(b>>3)];d[i]=P[k][0];d[i+1]=P[k][1];d[i+2]=P[k][2];d[i+3]=255}
     this.g.putImageData(id,0,0)}
