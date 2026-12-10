@@ -32,12 +32,12 @@ class Live{
     // body sway / breath
     if(L.breath){const k=Math.max(0,(L.breath.y1-Y)/(L.breath.y1-L.breath.y0));Y-=p.breath*L.breath.amt*k;X+=p.bodyX*L.breath.sway*k}
     if(L.turn){const T=L.turn,d=L.depth||0;let wy=1;if(T.y1){wy=Math.max(0,Math.min(1,(T.y1-Y)/(T.y1-T.y0)));wy=wy*wy*(3-2*wy)}
-      const ax=p.angleX*0.42*wy,ay=p.angleY*0.3*wy;const X0=X,Y0=Y;
-      const u=(X-T.cx)/T.rx,cu=Math.sqrt(Math.max(0,1-u*u));X=X+T.rx*(Math.sin(ax)*cu-(1-Math.cos(ax))*u)+p.angleX*d*T.rx*0.22;
-      const v=(Y-T.cy)/T.ry,cv=Math.sqrt(Math.max(0,1-v*v));Y=Y+T.ry*(Math.sin(ay)*cv-(1-Math.cos(ay))*v)+p.angleY*d*T.ry*0.16;
+      const ax=p.angleX*0.16*wy,ay=p.angleY*0.10*wy;const X0=X,Y0=Y;
+      const u=(X-T.cx)/T.rx,cu=Math.sqrt(Math.max(0,1-u*u));X=X+T.rx*(Math.sin(ax)*cu-(1-Math.cos(ax))*u)+p.angleX*d*T.rx*0.06*wy;
+      const v=(Y-T.cy)/T.ry,cv=Math.sqrt(Math.max(0,1-v*v));Y=Y+T.ry*(Math.sin(ay)*cv-(1-Math.cos(ay))*v)+p.angleY*d*T.ry*0.04*wy;
       // neck follow: head rotates slightly with angleX (roll)
-      const ro=p.angleX*-0.05+(p.roll||0),c=Math.cos(ro),s=Math.sin(ro);const dx=X-T.px,dy=Y-T.py;X=T.px+dx*c-dy*s;Y=T.py+dx*s+dy*c;
-      X+=p.bodyX*(T.follow||1)*6;if(wy<1){X=X0+(X-X0)*(0.25+0.75*wy);Y=Y0+(Y-Y0)*(0.25+0.75*wy)}}
+      const ro=(p.angleX*-0.015+(p.roll||0))*wy,c=Math.cos(ro),s=Math.sin(ro);const dx=X-T.px,dy=Y-T.py;X=T.px+dx*c-dy*s;Y=T.py+dx*s+dy*c;
+      X+=p.bodyX*(T.follow||1)*2.5;if(wy<1){X=X0+(X-X0)*(0.25+0.75*wy);Y=Y0+(Y-Y0)*(0.25+0.75*wy)}}
     if(L.bend){const B=L.bend,ph=this.phys[L.name]||{a:0};const dy=Y-B.root[1];if(dy>0){const t=Math.min(1,dy/B.len);const a=ph.a*Math.pow(t,1.4);const dx=X-B.root[0];
       // rotate the point around root by angle proportional to t (progressive bend)
       const c=Math.cos(a),s=Math.sin(a);X=B.root[0]+dx*c-dy*s;Y=B.root[1]+dx*s+dy*c}}
@@ -49,20 +49,20 @@ class Live{
   loop(now){const dt=Math.min(.05,(now-this.last)/1000);this.last=now;this.time+=dt;const p=this.p,t=this.t;
     // smooth params toward targets
     for(const k in t){p[k]+=(t[k]-p[k])*Math.min(1,dt*(k.startsWith('eye')?18:7))}
-    p.breath=(Math.sin(this.time*2.1)+1)/2;
+    p.breath=(Math.sin(this.time*2.1)+1)/2;for(const k of ['angleX','angleY','bodyX','eyeX','eyeY']){if(p[k]>1)p[k]=1;if(p[k]<-1)p[k]=-1}
     // idle drift
-    if(!this.hold){t.angleX=Math.sin(this.time*.37)*.18+Math.sin(this.time*.91)*.06+(this.look?this.look[0]*.55:0);t.angleY=Math.sin(this.time*.29)*.1+(this.look?this.look[1]*.4:0);t.bodyX=Math.sin(this.time*.33)*.25}
+    if(!this.hold){t.angleX=Math.sin(this.time*.37)*.25+Math.sin(this.time*.91)*.08+(this.look?this.look[0]*.6:0);t.angleY=Math.sin(this.time*.29)*.15+(this.look?this.look[1]*.5:0);t.bodyX=Math.sin(this.time*.33)*.3}
     if(this.look){t.eyeX=this.look[0];t.eyeY=this.look[1]}
     // physics for bend layers: pendulum driven by head motion
     const bl=[];for(const L of this.def.layers){if(L.bend)bl.push([L.name,L.bend]);if(L.bends)L.bends.forEach((B,i)=>bl.push([L.name+i,B]))}
     for(const [nm,BB] of bl){const L={bend:BB};const ph=this.phys[nm]||(this.phys[nm]={a:0,v:0,prev:p.angleX,pb:p.bodyX});
       const drive=-(p.angleX-ph.prev)/Math.max(dt,1e-3)*(L.bend.k||0.06)-(p.bodyX-ph.pb)/Math.max(dt,1e-3)*0.04+(this.kick||0)*(L.bend.kick||1);ph.prev=p.angleX;ph.pb=p.bodyX;
       const sway=Math.sin(this.time*(L.bend.f||1.3)+(L.bend.ph||0))*(L.bend.amp||.03);
-      ph.v+=(-(ph.a-sway)*30-ph.v*4.5+drive*8)*dt;ph.a+=ph.v*dt;ph.a=Math.max(-.5,Math.min(.5,ph.a))}
+      ph.v+=(-(ph.a-sway)*34-ph.v*6+drive*3)*dt;ph.a+=ph.v*dt;ph.a=Math.max(-.13,Math.min(.13,ph.a))}
     // blink
     if(this.blinkT<0&&this.time>this.blinkAt){this.blinkT=0}
     if(this.blinkT>=0){this.blinkT+=dt;if(this.blinkT>.16){this.blinkT=-1;this.blinkAt=this.time+2+Math.random()*3.5}}
-    this.kick=(this.kick||0)*Math.exp(-dt*8);this.render(now);requestAnimationFrame(this.loop)}
+    this.kick=Math.max(-2,Math.min(2,(this.kick||0)))*Math.exp(-dt*8);this.render(now);requestAnimationFrame(this.loop)}
   pick(L){if(!L.states)return L.img;let s=L.slot==='eyes'?this.state.eyes:this.state.mouth;
     if(L.slot==='eyes'&&s==='open'){if(this.p.eyeX<-.35&&L.states.openL)s='openL';else if(this.p.eyeX>.35&&L.states.openR)s='openR'}
     if(L.slot==='eyes'&&this.blinkT>=0&&/^open/.test(s))s=this.blinkT<.045||this.blinkT>.115?'half':'closed';
