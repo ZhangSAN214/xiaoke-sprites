@@ -1,0 +1,91 @@
+// XKLive — Live2D-style mesh deformation, rendered hi-res then snapped back to a pixel grid with a locked palette.
+(function(){
+const L={};
+function img(src){return new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=src})}
+// draw textured triangle (affine) with clipping
+function tri(g,im,s0,s1,s2,d0,d1,d2){
+  g.save();g.beginPath();
+  // expand slightly to avoid seams
+  const cx=(d0[0]+d1[0]+d2[0])/3,cy=(d0[1]+d1[1]+d2[1])/3,e=0.6;
+  const ex=p=>{const dx=p[0]-cx,dy=p[1]-cy,l=Math.hypot(dx,dy)||1;return[p[0]+dx/l*e,p[1]+dy/l*e]};
+  const a=ex(d0),b=ex(d1),c=ex(d2);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c[0],c[1]);g.closePath();g.clip();
+  const [x0,y0]=s0,[x1,y1]=s1,[x2,y2]=s2,[u0,v0]=d0,[u1,v1]=d1,[u2,v2]=d2;
+  const den=(x1-x0)*(y2-y0)-(x2-x0)*(y1-y0);if(Math.abs(den)<1e-6){g.restore();return}
+  const A=((u1-u0)*(y2-y0)-(u2-u0)*(y1-y0))/den,B=((u2-u0)*(x1-x0)-(u1-u0)*(x2-x0))/den;
+  const C=((v1-v0)*(y2-y0)-(v2-v0)*(y1-y0))/den,D=((v2-v0)*(x1-x0)-(v1-v0)*(x2-x0))/den;
+  g.setTransform(A,C,B,D,u0-A*x0-B*y0,v0-C*x0-D*y0);g.drawImage(im,0,0);g.restore()}
+class Live{
+  // def:{W,H (hi-res), pw,ph (pixel res), layers:[{name,src|img,x,y,(pos in hi-res),depth,grid:[nx,ny],turn:{cx,cy,rx,ry}, bend:{root:[x,y],len,dir}, states:{name:img}, iris:{...}}], palette:[[r,g,b]...]}
+  constructor(canvas,def){this.cv=canvas;this.def=def;this.hi=document.createElement('canvas');this.hi.width=def.W;this.hi.height=def.H;this.hg=this.hi.getContext('2d');
+    this.lo=document.createElement('canvas');this.lo.width=def.pw;this.lo.height=def.ph;this.lg=this.lo.getContext('2d',{willReadFrequently:true});
+    canvas.width=def.pw;canvas.height=def.ph;this.g=canvas.getContext('2d');
+    this.p={angleX:0,angleY:0,bodyX:0,breath:0,eyeL:1,eyeR:1,eyeX:0,eyeY:0,mouth:0,mouthForm:0,brow:0,cheek:0};this.t={...this.p};
+    this.state={eyes:'open',mouth:'closed'};this.phys={};this.time=0;this.blinkAt=2;this.blinkT=-1;this.talkUntil=0;
+    this.buildLUT();this.loop=this.loop.bind(this);this.last=performance.now();requestAnimationFrame(this.loop)}
+  buildLUT(){const P=this.def.palette;this.P=P;const lut=new Uint8Array(32768);for(let r=0;r<32;r++)for(let g=0;g<32;g++)for(let b=0;b<32;b++){let best=0,bd=1e9;const R=r*8+4,G=g*8+4,B=b*8+4;for(let i=0;i<P.length;i++){const d=(P[i][0]-R)**2*2+(P[i][1]-G)**2*3+(P[i][2]-B)**2;if(d<bd){bd=d;best=i}}lut[(r<<10)|(g<<5)|b]=best}this.lut=lut}
+  set(k,v){this.t[k]=v}
+  setState(s){Object.assign(this.state,s)}
+  say(ms){this.talkUntil=performance.now()+ms}
+  meshOf(L){const [nx,ny]=L.grid||[6,6];const w=L.img.width,h=L.img.height;const pts=[];for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++)pts.push([i/nx*w,j/ny*h]);return{nx,ny,pts}}
+  deform(L,x,y){// x,y in hi-res space (layer placed). returns deformed point
+    const p=this.p;let X=x,Y=y;
+    // body sway / breath
+    if(L.breath){const k=Math.max(0,(L.breath.y1-Y)/(L.breath.y1-L.breath.y0));Y-=p.breath*L.breath.amt*k;X+=p.bodyX*L.breath.sway*k}
+    if(L.turn){const T=L.turn,d=L.depth||0;let wy=1;if(T.y1){wy=Math.max(0,Math.min(1,(T.y1-Y)/(T.y1-T.y0)));wy=wy*wy*(3-2*wy)}
+      const ax=p.angleX*0.42*wy,ay=p.angleY*0.3*wy;const X0=X,Y0=Y;
+      const u=(X-T.cx)/T.rx,cu=Math.sqrt(Math.max(0,1-u*u));X=X+T.rx*(Math.sin(ax)*cu-(1-Math.cos(ax))*u)+p.angleX*d*T.rx*0.22;
+      const v=(Y-T.cy)/T.ry,cv=Math.sqrt(Math.max(0,1-v*v));Y=Y+T.ry*(Math.sin(ay)*cv-(1-Math.cos(ay))*v)+p.angleY*d*T.ry*0.16;
+      // neck follow: head rotates slightly with angleX (roll)
+      const ro=p.angleX*-0.05+(p.roll||0),c=Math.cos(ro),s=Math.sin(ro);const dx=X-T.px,dy=Y-T.py;X=T.px+dx*c-dy*s;Y=T.py+dx*s+dy*c;
+      X+=p.bodyX*(T.follow||1)*6;if(wy<1){X=X0+(X-X0)*(0.25+0.75*wy);Y=Y0+(Y-Y0)*(0.25+0.75*wy)}}
+    if(L.bend){const B=L.bend,ph=this.phys[L.name]||{a:0};const dy=Y-B.root[1];if(dy>0){const t=Math.min(1,dy/B.len);const a=ph.a*Math.pow(t,1.4);const dx=X-B.root[0];
+      // rotate the point around root by angle proportional to t (progressive bend)
+      const c=Math.cos(a),s=Math.sin(a);X=B.root[0]+dx*c-dy*s;Y=B.root[1]+dx*s+dy*c}}
+    if(L.bends){const x0=x,y0=y;for(let i=0;i<L.bends.length;i++){const B=L.bends[i];const ph=this.phys[L.name+i]||{a:0};const fe=B.fe||24;
+        let w=Math.min(1,Math.max(0,(x0-B.x0)/fe))*Math.min(1,Math.max(0,(B.x1-x0)/fe));if(w<=0)continue;
+        const dy=Y-B.root[1];if(dy<=0)continue;const t=Math.min(1,dy/B.len);const a=ph.a*Math.pow(t,1.5)*w;const dx=X-B.root[0];const c=Math.cos(a),s2=Math.sin(a);
+        X=B.root[0]+dx*c-dy*s2;Y=B.root[1]+dx*s2+dy*c}}
+    return[X,Y]}
+  loop(now){const dt=Math.min(.05,(now-this.last)/1000);this.last=now;this.time+=dt;const p=this.p,t=this.t;
+    // smooth params toward targets
+    for(const k in t){p[k]+=(t[k]-p[k])*Math.min(1,dt*(k.startsWith('eye')?18:7))}
+    p.breath=(Math.sin(this.time*2.1)+1)/2;
+    // idle drift
+    if(!this.hold){t.angleX=Math.sin(this.time*.37)*.18+Math.sin(this.time*.91)*.06+(this.look?this.look[0]*.55:0);t.angleY=Math.sin(this.time*.29)*.1+(this.look?this.look[1]*.4:0);t.bodyX=Math.sin(this.time*.33)*.25}
+    if(this.look){t.eyeX=this.look[0];t.eyeY=this.look[1]}
+    // physics for bend layers: pendulum driven by head motion
+    const bl=[];for(const L of this.def.layers){if(L.bend)bl.push([L.name,L.bend]);if(L.bends)L.bends.forEach((B,i)=>bl.push([L.name+i,B]))}
+    for(const [nm,BB] of bl){const L={bend:BB};const ph=this.phys[nm]||(this.phys[nm]={a:0,v:0,prev:p.angleX,pb:p.bodyX});
+      const drive=-(p.angleX-ph.prev)/Math.max(dt,1e-3)*(L.bend.k||0.06)-(p.bodyX-ph.pb)/Math.max(dt,1e-3)*0.04+(this.kick||0)*(L.bend.kick||1);ph.prev=p.angleX;ph.pb=p.bodyX;
+      const sway=Math.sin(this.time*(L.bend.f||1.3)+(L.bend.ph||0))*(L.bend.amp||.03);
+      ph.v+=(-(ph.a-sway)*30-ph.v*4.5+drive*8)*dt;ph.a+=ph.v*dt;ph.a=Math.max(-.5,Math.min(.5,ph.a))}
+    // blink
+    if(this.blinkT<0&&this.time>this.blinkAt){this.blinkT=0}
+    if(this.blinkT>=0){this.blinkT+=dt;if(this.blinkT>.16){this.blinkT=-1;this.blinkAt=this.time+2+Math.random()*3.5}}
+    this.kick=(this.kick||0)*Math.exp(-dt*8);this.render(now);requestAnimationFrame(this.loop)}
+  pick(L){if(!L.states)return L.img;let s=L.slot==='eyes'?this.state.eyes:this.state.mouth;
+    if(L.slot==='eyes'&&s==='open'){if(this.p.eyeX<-.35&&L.states.openL)s='openL';else if(this.p.eyeX>.35&&L.states.openR)s='openR'}
+    if(L.slot==='eyes'&&this.blinkT>=0&&/^open/.test(s))s=this.blinkT<.045||this.blinkT>.115?'half':'closed';
+    if(L.slot==='mouth'&&performance.now()<this.talkUntil){s=['a','small','closed','a','small','closed'][Math.floor(performance.now()/95)%6]}
+    return L.states[s]||L.states.default||null}
+  render(now){const g=this.hg,D=this.def;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,D.W,D.H);g.imageSmoothingEnabled=true;
+    for(const L of D.layers){const im=this.pick(L);if(!im)continue;
+      let ox=L.x,oy=L.y;
+      if(L.iris){ox+=this.p.eyeX*L.iris[0];oy+=this.p.eyeY*L.iris[1]}
+      const m=L._mesh||(L._mesh=this.meshOf({img:im,grid:L.grid}));const W=im.width,H=im.height;const nx=m.nx,ny=m.ny;
+      const dp=m.pts.map(([x,y])=>this.deform(L,x+ox,y+oy));
+      if(L.clip){g.save();// clip to eye-white region: draw iris only where mask
+      }
+      for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1;
+        const sa=m.pts[a],sb=m.pts[b],sc=m.pts[c],sd=m.pts[d];
+        tri(g,im,sa,sb,sc,dp[a],dp[b],dp[c]);tri(g,im,sb,sd,sc,dp[b],dp[d],dp[c])}
+      if(L.clip)g.restore()}
+    // pixel snap: downsample + palette
+    const lg=this.lg;lg.clearRect(0,0,D.pw,D.ph);lg.imageSmoothingEnabled=true;lg.imageSmoothingQuality='high';lg.drawImage(this.hi,0,0,D.pw,D.ph);
+    const id=lg.getImageData(0,0,D.pw,D.ph),d=id.data,P=this.P,lut=this.lut;
+    for(let i=0;i<d.length;i+=4){if(d[i+3]<128){d[i+3]=0;continue}const r=d[i],gg=d[i+1],b=d[i+2];const k=lut[((r>>3)<<10)|((gg>>3)<<5)|(b>>3)];d[i]=P[k][0];d[i+1]=P[k][1];d[i+2]=P[k][2];d[i+3]=255}
+    this.g.putImageData(id,0,0)}
+}
+L.load=async function(canvas,def){for(const ly of def.layers){if(ly.src&&!ly.img)ly.img=await img(ly.src);if(ly.states){for(const k in ly.states){if(typeof ly.states[k]==='string')ly.states[k]=await img(ly.states[k])}}}return new Live(canvas,def)};
+L.Live=Live;L.img=img;window.XKLive=L;
+})();

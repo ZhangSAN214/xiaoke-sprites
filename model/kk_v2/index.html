@@ -1,0 +1,96 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>小克像素模型 v2</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#1b1a20;color:#f3eee9;font:14px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:14px}
+h1{font-size:17px;margin:2px 0 2px}.sub{color:#a59d97;font-size:12px;margin-bottom:10px}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tab{flex:1;border:1px solid #3b3842;background:#26242c;color:#f3eee9;border-radius:12px;padding:9px;font-size:14px;cursor:pointer}
+.tab.ac{background:#ff8a4c;border-color:#ff8a4c;color:#1b1a20;font-weight:600}
+.stage{position:relative;height:min(64vh,540px);border-radius:18px;overflow:hidden;background:radial-gradient(120% 90% at 50% 30%,#4a3329,#2b2024 55%,#1f1a1e);touch-action:none}
+.floor{position:absolute;left:0;right:0;bottom:0;height:13%;background:linear-gradient(#3a2a24,#2a1f1c);border-top:2px solid #1a1214}
+.shadow{position:absolute;left:50%;bottom:4.5%;width:28%;height:3%;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(0,0,0,.45),transparent)}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges}
+#fcv{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);cursor:pointer}
+#hcv{position:absolute;left:50%;bottom:0;transform:translateX(-50%);cursor:pointer}
+.bubble{position:absolute;left:50%;top:5%;transform:translateX(-50%);max-width:86%;background:#fff7f0;color:#3a2620;padding:7px 14px;border-radius:14px;opacity:0;transition:.25s;text-align:center;z-index:3}
+.bubble.on{opacity:1}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.chip{border:1px solid #3b3842;background:#26242c;color:#f3eee9;border-radius:99px;padding:6px 12px;font-size:13px;cursor:pointer}
+.chip.ac{background:#ff8a4c;color:#1b1a20;border-color:#ff8a4c;font-weight:600}
+.ask{display:flex;gap:6px;margin-top:12px}
+.ask input{flex:1;min-width:0;background:#26242c;border:1px solid #3b3842;color:#f3eee9;border-radius:12px;padding:9px 12px;font-size:14px}
+.ask button{background:#ff8a4c;border:0;color:#1b1a20;font-weight:600;border-radius:12px;padding:0 14px;font-size:14px;cursor:pointer}
+.ask button:disabled{opacity:.5}
+.hint{font-size:12px;color:#a59d97;margin-top:6px}
+.hide{display:none}
+</style></head><body><div class="wrap">
+<h1>小克 · 像素模型 v2</h1>
+<div class="sub">全身是一帧帧画出来的动作；半身是 Live2D 式网格变形，再压回像素格和固定调色板。</div>
+<div class="tabs"><button class="tab ac" data-t="full">全身 · 逐帧</button><button class="tab" data-t="half">半身 · Live2D 像素</button></div>
+<div class="stage" id="stage">
+  <div class="floor" id="floor"></div><div class="shadow" id="shadow"></div>
+  <canvas id="fcv"></canvas><canvas id="hcv" class="hide"></canvas>
+  <div class="bubble" id="bb"></div>
+</div>
+<div id="fullUI">
+  <div class="row" id="acts"></div>
+  <div class="row"><button class="chip" id="auto">自由活动：关</button></div>
+</div>
+<div id="halfUI" class="hide">
+  <div class="row" id="exprs"></div>
+  <div class="hint">半身：手指/鼠标在画面里移动，她会跟着看；点她的头会开心，头发跟着甩。</div>
+</div>
+<div class="ask" id="askBox"><input id="q" placeholder="跟小克说点什么，她自己决定怎么动…" maxlength="120"><button id="go">发送</button></div>
+<div class="hint" id="askHint"></div>
+</div>
+<script src="live.js"></script><script src="half_def.js"></script>
+<script>
+const NAMES={idle:'待机',talk:'说话',task:'接任务',work:'敲键盘',cheer:'欢呼',wave:'挥手',heart:'比心',stretch:'伸懒腰',poke:'被戳',think:'思考',oops:'出错了',doze:'打瞌睡',coffee:'喝咖啡',pinch:'捏脸',knock:'敲敲',chin:'托腮'};
+const LINES={poke:['干嘛戳我…','再戳收费哦。','嗯？叫我？'],cheer:['搞定啦！','耶～'],heart:['给你的。','比心～别告诉别人'],wave:['嗨～','你来啦'],oops:['啊…出错了','这个不算'],doze:['zzz…','五分钟…就五分钟'],think:['让我想想…'],coffee:['续命中…'],stretch:['唔——坐太久了'],work:['在写了在写了'],task:['收到，交给我'],knock:['有人吗～'],chin:['…在想你的问题'],pinch:['唔…松手'],talk:['跟你说哦…']};
+const stage=document.getElementById('stage'),bb=document.getElementById('bb');
+let bbT;function say(t,ms){bb.textContent=t;bb.classList.add('on');clearTimeout(bbT);bbT=setTimeout(()=>bb.classList.remove('on'),ms||2600)}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+/* ---------- 全身逐帧 ---------- */
+const fcv=document.getElementById('fcv'),fg=fcv.getContext('2d');let META={},IMG={},cur='idle',fi=0,ft=0,queue=[],scale=2,FH=196;
+function sizeF(){const h=stage.clientHeight*0.86;scale=Math.max(1,Math.floor(h/FH*2)/2);fcv.width=130;fcv.height=FH;fcv.style.width=130*scale+'px';fcv.style.height=FH*scale+'px'}
+function play(a,line){if(!META[a])return;cur=a;fi=0;ft=0;document.querySelectorAll('#acts .chip').forEach(c=>c.classList.toggle('ac',c.dataset.a===a));if(line!==false){const l=line||(LINES[a]&&pick(LINES[a]));if(l)say(l)}}
+async function initFull(){META=await (await fetch('f/meta.json')).json();
+  await Promise.all(Object.keys(META).map(n=>new Promise(r=>{const i=new Image();i.onload=()=>{IMG[n]=i;r()};i.onerror=r;i.src='f/'+n+'_sheet.png'})));
+  const box=document.getElementById('acts');for(const n of Object.keys(META)){if(n==='idle')continue;const b=document.createElement('button');b.className='chip';b.dataset.a=n;b.textContent=NAMES[n]||n;b.onclick=()=>play(n);box.appendChild(b)}
+  sizeF();let last=performance.now();
+  (function loop(now){const dt=(now-last)/1000;last=now;const m=META[cur];if(m&&IMG[cur]){const fps=cur==='idle'?5:(cur==='doze'?4:8);ft+=dt;if(ft>1/fps){ft=0;fi++;if(fi>=m.n){if(cur==='idle'||(cur==='doze'&&Math.random()<.6)||(cur==='work'&&Math.random()<.5))fi=0;else{play('idle',false)}}}
+    const mm=META[cur];fg.clearRect(0,0,fcv.width,fcv.height);const breath=cur==='idle'?0:0;fg.drawImage(IMG[cur],Math.min(fi,mm.n-1)*mm.fw,0,mm.fw,mm.fh,Math.round((130-mm.fw)/2),FH-mm.fh+breath,mm.fw,mm.fh)}
+    requestAnimationFrame(loop)})(last);
+  fcv.onclick=()=>play(pick(['poke','pinch','poke']));
+}
+let autoOn=false,autoT;document.getElementById('auto').onclick=e=>{autoOn=!autoOn;e.target.textContent='自由活动：'+(autoOn?'开':'关');e.target.classList.toggle('ac',autoOn);clearTimeout(autoT);if(autoOn)autoTick()};
+function autoTick(){if(!autoOn)return;if(cur==='idle'&&mode==='full')play(pick(['wave','think','coffee','stretch','chin','work','doze','heart','talk']));autoT=setTimeout(autoTick,5000+Math.random()*6000)}
+/* ---------- 半身 Live2D ---------- */
+const hcv=document.getElementById('hcv');let M=null;
+function sizeH(){const s=Math.min(stage.clientWidth,stage.clientHeight)/209;const k=Math.max(1,Math.floor(s*2)/2);hcv.style.width=209*k+'px';hcv.style.height=209*k+'px'}
+async function initHalf(){const meta=await (await fetch('half/meta.json')).json(),pal=await (await fetch('half/pal.json')).json();M=await XKLive.load(hcv,HALF_DEF('half/',meta,pal));sizeH();
+  const ex=document.getElementById('exprs');
+  [['普通',()=>{M.setState({eyes:'open'});}],['开心',()=>{M.setState({eyes:'happy'});M.kick=6;say(pick(['嘿嘿','今天心情不错']))}],['闭眼',()=>M.setState({eyes:'closed'})],['说话',()=>{M.say(2200);say('嗯嗯，我在听～')}],['甩头发',()=>{M.hold=1;M.t.angleX=.6;setTimeout(()=>M.t.angleX=-.6,260);setTimeout(()=>{M.t.angleX=0;M.hold=0},620)}],['左右看看',()=>{M.look=[-1,0];setTimeout(()=>M.look=[1,0],900);setTimeout(()=>M.look=null,1800)}]].forEach(([t,f])=>{const b=document.createElement('button');b.className='chip';b.textContent=t;b.onclick=f;ex.appendChild(b)});
+  let lt;stage.addEventListener('pointermove',e=>{if(mode!=='half')return;const r=hcv.getBoundingClientRect();const x=((e.clientX-r.left)/r.width-.5)*2,y=((e.clientY-r.top)/r.height-.42)*2;M.look=[Math.max(-1,Math.min(1,x)),Math.max(-1,Math.min(1,y))];clearTimeout(lt);lt=setTimeout(()=>M.look=null,2500)});
+  hcv.addEventListener('click',e=>{const r=hcv.getBoundingClientRect();const y=(e.clientY-r.top)/r.height;if(y<.45){M.setState({eyes:'happy'});M.kick=8;say(pick(['…摸头可以，就一下','嗯～','头发要乱了啦']));setTimeout(()=>M.setState({eyes:'open'}),1600)}else{M.setState({eyes:'closed'});M.kick=-5;say(pick(['干嘛戳我…','再戳收费哦']));setTimeout(()=>M.setState({eyes:'open'}),700)}});
+}
+/* ---------- 切换 ---------- */
+let mode='full';document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{mode=t.dataset.t;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('ac',x===t));
+  const f=mode==='full';fcv.classList.toggle('hide',!f);hcv.classList.toggle('hide',f);document.getElementById('fullUI').classList.toggle('hide',!f);document.getElementById('halfUI').classList.toggle('hide',f);document.getElementById('floor').classList.toggle('hide',!f);document.getElementById('shadow').classList.toggle('hide',!f);if(!f&&!M)initHalf()});
+addEventListener('resize',()=>{sizeF();if(M)sizeH()});
+initFull();
+/* ---------- 让她自己决定（Claude 即兴） ---------- */
+const q=document.getElementById('q'),go=document.getElementById('go'),hint=document.getElementById('askHint');let sample=null;
+(window.claude?claude.use('sample'):Promise.resolve(null)).then(s=>{sample=s;if(!s){document.getElementById('askBox').classList.add('hide')}}).catch(()=>document.getElementById('askBox').classList.add('hide'));
+async function ask(){const t=q.value.trim();if(!t||!sample)return;go.disabled=true;hint.textContent='小克在想…';
+  const prompt=`你是像素小人「小克」：橙发、半垂眼、平静略带腹黑，说话简短自然，偶尔吐槽。用户对你说："${t.replace(/"/g,'”')}"。
+根据这句话选一个最合适的动作并回一句话（不超过30字，中文）。全身动作只能从这里选：${Object.keys(NAMES).filter(n=>n!=='idle').map(n=>n+'('+NAMES[n]+')').join('、')}。
+半身表情只能从这里选：open(普通)、happy(开心)、closed(闭眼)。另外给 look：-1到1之间的数字，表示视线左右。
+只输出JSON：{"action":"...","expr":"...","look":0,"say":"..."}`;
+  try{const r=await sample.json(prompt,{modelTier:'quick'});const a=META[r.action]?r.action:'talk';const line=String(r.say||'').slice(0,40);
+    if(mode==='full'){play(a,line)}else if(M){M.setState({eyes:['open','happy','closed'].includes(r.expr)?r.expr:'open'});M.say(Math.min(3500,600+line.length*120));if(typeof r.look==='number'){M.look=[Math.max(-1,Math.min(1,r.look)),0];setTimeout(()=>M.look=null,2200)}if(r.expr==='happy')M.kick=6;say(line,3200);setTimeout(()=>M.setState({eyes:'open'}),3600)}
+    hint.textContent='';q.value=''}catch(e){hint.textContent=e&&e.code==='rate_limited'?'问太快啦，歇一下再说':'这次没想出来，再试一次？'}
+  go.disabled=false}
+go.onclick=ask;q.addEventListener('keydown',e=>{if(e.key==='Enter')ask()});
+</script></body></html>
